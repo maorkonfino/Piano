@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="he" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת פסנתר – תרגול קריאה</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--chip:#efece4;--white:#fdfdfb;--black:#222;--ok:#2e8b57;--okbg:#e3f4ea;--bad:#b3261e;--badbg:#fbe5e3}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10;--ok:#5fd09a;--okbg:#17352a;--bad:#ff8a80;--badbg:#3b1f1d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:26px}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+nav a{padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
+button:hover:not(:disabled){border-color:var(--accent)}
+.seg{display:flex;direction:ltr}.seg button{border-radius:0}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mode button{font-size:17px;padding:8px 22px}
+.lbl{font-size:13px;color:var(--mute)}
+.he{direction:rtl}
+.q{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px}
+.q .diagram{direction:ltr;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.q svg{max-width:100%;height:auto;display:block}
+.staffsvg{width:300px}
+.kbsvg{width:min(100%,560px)}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+.answers button{padding:16px 8px;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.2;direction:ltr}
+.answers button span{font-size:12px;font-weight:400;color:var(--mute)}
+.answers button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.answers button.bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.answers button:disabled{cursor:default}
+.fb{min-height:28px;text-align:center;font-size:18px;font-weight:700;direction:rtl}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{color:var(--mute);font-size:14px;direction:rtl;text-align:center}
+.hear{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎹 מחברת פסנתר – תרגול קריאה</h1>
+  <nav><a href="index.html">אקורדים</a><a href="practice.html" class="on">תרגול קריאה</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+
+  <div class="panel">
+    <div class="seg mode" id="mode"><button type="button" data-m="notes" class="on">תווים</button><button type="button" data-m="chords">אקורדים</button></div>
+    <div class="row he" id="opts" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card q">
+    <div class="diagram" id="diagram"></div>
+    <div class="row" style="justify-content:center"><button type="button" class="hear" id="hear">🔊 שמע</button><button type="button" class="hear" id="hearArp" hidden>🔊 ארפג׳</button></div>
+    <div class="fb" id="fb"></div>
+  </div>
+  <div class="answers" id="answers"></div>
+  <div class="score" id="score" style="margin-top:12px"></div>
+</div>
+<script src="audio.js"></script>
+<script>
+// ================= תורת המוזיקה =================
+const LETTERS = ['C','D','E','F','G','A','B'];
+const SOLFEGE = {C:'דו',D:'רה',E:'מי',F:'פה',G:'סול',A:'לה',B:'סי'};
+const NAT = [0,2,4,5,7,9,11];
+const MAJ = {1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const CHORD_TYPES = [
+  {q:'',      sym:'',      f:['1','3','5'],        kind:'triad'},
+  {q:'m',     sym:'m',     f:['1','b3','5'],       kind:'triad'},
+  {q:'dim',   sym:'dim',   f:['1','b3','b5'],      kind:'triad'},
+  {q:'aug',   sym:'aug',   f:['1','3','#5'],       kind:'triad'},
+  {q:'maj7',  sym:'maj7',  f:['1','3','5','7'],    kind:'seventh'},
+  {q:'7',     sym:'7',     f:['1','3','5','b7'],   kind:'seventh'},
+  {q:'m7',    sym:'m7',    f:['1','b3','5','b7'],  kind:'seventh'},
+  {q:'m7b5',  sym:'m7♭5',  f:['1','b3','b5','b7'], kind:'seventh'},
+  {q:'dim7',  sym:'dim7',  f:['1','b3','b5','bb7'],kind:'seventh'},
+  {q:'mMaj7', sym:'mMaj7', f:['1','b3','5','7'],   kind:'seventh'}
+];
+const ROOTS = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];  // [letter, acc]
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a = [...a]; for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pcOf = p => ((p%12)+12)%12;
+function parseDeg(tok){ const m = tok.match(/^(b*|#*)(\d+)$/); return {acc: m[1] ? (m[1][0]==='#' ? m[1].length : -m[1].length) : 0, deg:+m[2]}; }
+function noteName(li, pitch){ const L = ((li%7)+7)%7; const natP = NAT[L] + 12*Math.floor(li/7); return LETTERS[L] + (ACC[pitch-natP] ?? '?'); }
+function buildChord(letter, acc, type){
+  const rootPitch = NAT[letter] + acc;
+  return type.f.map(tok=>{ const d = parseDeg(tok); const li = letter + d.deg - 1, pitch = rootPitch + MAJ[d.deg] + d.acc; return {li, pitch, name: noteName(li, pitch)}; });
+}
+const chordName = (letter, acc, type) => LETTERS[letter] + ACC[acc] + type.sym;
+
+// ================= ציור =================
+const FONT = "'Noto Music','Apple Symbols','Segoe UI Symbol',serif";
+function staffSvg(notes, clef){
+  const STEP = 5, X = 118, lo = clef==='treble' ? 2 : -10, hi = lo + 8;
+  const y = li => 60 - li*STEP, ink = 'var(--ink)';
+  let g = '';
+  for(let k=lo;k<=hi;k+=2) g += `<line x1="8" x2="228" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`;
+  g += clef==='treble'
+    ? `<text x="14" y="${y(2)+9}" font-size="62" fill="${ink}" font-family="${FONT}">\u{1D11E}</text>`
+    : `<text x="16" y="${y(-4)+19}" font-size="42" fill="${ink}" font-family="${FONT}">\u{1D122}</text>`;
+  const list = [...notes].sort((a,b)=>a.li-b.li);
+  const disp = new Map(); let prev = null;
+  list.forEach(n=>{ disp.set(n, !!(prev && n.li-prev.li===1 && !disp.get(prev))); prev = n; });
+  const XD = X + 11, ledgers = new Set();
+  list.forEach(n=>{ for(let k=lo-2;k>=n.li;k-=2) ledgers.add(k); for(let k=hi+2;k<=n.li;k+=2) ledgers.add(k); });
+  ledgers.forEach(k=>{ g += `<line x1="${X-14}" x2="${XD+14}" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`; });
+  const cols = [];
+  [...list].reverse().forEach(n=>{
+    const acc = n.name.slice(1); if(!acc) return;
+    let c = 0; while(cols[c] !== undefined && Math.abs(cols[c]-n.li) < 6) c++;
+    cols[c] = n.li;
+    const ax = X - 22 - c*13, ay = y(n.li);
+    if(acc==='\u{1D12A}') g += `<path d="M${ax-4} ${ay-4}L${ax+4} ${ay+4}M${ax+4} ${ay-4}L${ax-4} ${ay+4}" stroke="${ink}" stroke-width="2"/>`;
+    else g += `<text x="${ax}" y="${ay+6}" text-anchor="middle" font-size="22" fill="${ink}">${acc==='\u{1D12B}'?'♭♭':acc}</text>`;
+  });
+  list.forEach(n=>{ const cx = disp.get(n) ? XD : X; g += `<ellipse cx="${cx}" cy="${y(n.li)}" rx="6.5" ry="4.5" fill="none" stroke="${ink}" stroke-width="1.8" transform="rotate(-20 ${cx} ${y(n.li)})"/>`; });
+  const top = Math.min(y(hi)-14, y(list[list.length-1].li)-12), bot = Math.max(y(lo)+(clef==='treble'?22:14), y(list[0].li)+12);
+  return `<svg class="staffsvg" viewBox="0 ${top} 240 ${bot-top}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="תווים על חמשה">${g}</svg>`;
+}
+const WP = [0,2,4,5,7,9,11];
+function kbSvg(pitches){
+  const W = 24, HW = 100, HB = 62, start = 0, end = 23, on = new Set(pitches);
+  const idx = {}; let wi = 0; const whites = [], blacks = [];
+  for(let p=start;p<=end;p++){ if(WP.includes(pcOf(p))){ idx[p]=wi; whites.push({p,x:wi*W}); wi++; } }
+  for(let p=start;p<=end;p++){ if(!WP.includes(pcOf(p)) && idx[p-1]!==undefined) blacks.push({p,x:idx[p-1]*W+W*0.66}); }
+  let s = `<svg class="kbsvg" viewBox="0 0 ${wi*W} ${HW+2}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="צורת האקורד על הקלידים">`;
+  whites.forEach(k=>{ s += `<rect x="${k.x}" y="1" width="${W}" height="${HW}" rx="3" fill="${on.has(k.p)?'var(--tone)':'var(--white)'}" stroke="var(--mute)"/>`; });
+  blacks.forEach(k=>{ s += `<rect x="${k.x}" y="1" width="${W*0.62}" height="${HB}" rx="2" fill="${on.has(k.p)?'var(--tone)':'var(--black)'}" stroke="var(--black)"/>`; });
+  return s + '</svg>';
+}
+
+// ================= תרגול =================
+const S = {mode:'notes', clef:'both', show:'keys', level:'easy', auto:false};
+let q = null, stats = {total:0, first:0, streak:0}, answered = false, firstTry = true, lastKey = '';
+const $ = id => document.getElementById(id);
+
+function segHtml(id, items, cur){ return `<div class="seg" id="${id}">${items.map(([v,t])=>`<button type="button" data-v="${v}" class="${v===cur?'on':''}">${t}</button>`).join('')}</div>`; }
+const LEVELS = [['easy','קל'],['medium','בינוני'],['hard','קשה']];
+function drawOpts(){
+  const lvl = `<span class="lbl">רמה:</span>${segHtml('lvlSeg', LEVELS, S.level)}`;
+  const auto = `<label class="lbl"><input type="checkbox" id="autoChk" ${S.auto?'checked':''}> נגן אוטומטית בכל שאלה</label>`;
+  if(S.mode === 'notes'){
+    $('opts').innerHTML = `${lvl}<span class="lbl">מפתח:</span>${segHtml('clefSeg',[['treble','סול'],['bass','פה'],['both','שניהם']],S.clef)}${auto}`;
+    $('clefSeg').onclick = e=>{ const b=e.target.closest('button'); if(b){ S.clef=b.dataset.v; drawOpts(); next(); } };
+  } else {
+    $('opts').innerHTML = `${lvl}<span class="lbl">הצגה:</span>${segHtml('showSeg',[['keys','קלידים'],['staff','חמשה'],['both','שניהם']],S.show)}${auto}`;
+    $('showSeg').onclick = e=>{ const b=e.target.closest('button'); if(b){ S.show=b.dataset.v; drawOpts(); if(q) renderQuestion(); } };
+  }
+  $('autoChk').onchange = e=>{ S.auto = e.target.checked; if(S.auto) hearNow(false); };
+  $('lvlSeg').onclick = e=>{ const b=e.target.closest('button'); if(b){ S.level=b.dataset.v; drawOpts(); next(); } };
+}
+const levelRank = {easy:0, medium:1, hard:2};
+const atLeast = l => levelRank[S.level] >= levelRank[l];
+
+// ---- שאלת תווים ----
+// קל: תווים טבעיים על החמשה. בינוני: מוסיף קווים עוזרים ודיאז/במול על החמשה. קשה: מוסיף דיאז/במול על קווים עוזרים וטווח רחב יותר.
+function validAcc(L, a){ return !((a===1 && (L===2||L===6)) || (a===-1 && (L===0||L===3))); }
+function notePool(){
+  const clefs = S.clef==='both' ? ['treble','bass'] : [S.clef];
+  const RANGES = {
+    treble: {staff:[2,10], ledger:[0,12], wide:[-2,14]},
+    bass:   {staff:[-10,-2], ledger:[-14,0], wide:[-16,2]}
+  };
+  const items = [], seen = new Set();
+  const add = (clef, [lo,hi], accs) => {
+    for(let li=lo; li<=hi; li++) accs.forEach(acc=>{
+      const L = ((li%7)+7)%7; if(acc && !validAcc(L,acc)) return;
+      const key = clef+li+acc; if(seen.has(key)) return; seen.add(key); items.push({clef, li, acc});
+    });
+  };
+  clefs.forEach(c=>{
+    const r = RANGES[c];
+    add(c, r.staff, [0]);
+    if(atLeast('medium')){ add(c, r.ledger, [0]); add(c, r.staff, [1,-1]); }
+    if(atLeast('hard')){ add(c, r.wide, [0]); add(c, r.ledger, [1,-1]); add(c, r.wide, [1,-1]); }
+  });
+  return items;
+}
+function noteQuestion(){
+  const pool = notePool();
+  let it, key;
+  do { it = pool[rnd(pool.length)]; key = it.clef+it.li+it.acc; } while(key === lastKey && pool.length > 1);
+  lastKey = key;
+  const {clef, li, acc} = it;
+  const L = ((li%7)+7)%7, pitch = NAT[L] + 12*Math.floor(li/7) + acc;
+  const name = LETTERS[L] + ACC[acc];
+  const names = [];
+  for(let l=0;l<7;l++){ names.push([l,0]); if(atLeast('medium')){ [1,-1].forEach(a=>{ if(validAcc(l,a)) names.push([l,a]); }); } }
+  const used = new Set([pcOf(NAT[L]+acc)]), options = [{label:name, he:SOLFEGE[LETTERS[L]], ok:true}];
+  shuffle(names).forEach(([l,a])=>{ const pc = pcOf(NAT[l]+a); if(options.length<4 && !used.has(pc)){ used.add(pc); options.push({label:LETTERS[l]+ACC[a], he:SOLFEGE[LETTERS[l]], ok:false}); } });
+  return {kind:'note', clef, notes:[{li, pitch, name}], midis:[60+pitch], options:shuffle(options), answer:name};
+}
+
+// ---- שאלת אקורדים ----
+// קל: מז'ור ומינור על שורשים לבנים. בינוני: מוסיף מוקטן, מוגדל, מאג'ור 7, דומיננטה 7 ומינור 7 על שורשים לבנים, ומז'ור/מינור על כל השורשים. קשה: הכול.
+const TYPE = Object.fromEntries(CHORD_TYPES.map(t=>[t.q,t]));
+function chordPool(){
+  const natural = r => r[1]===0;
+  const items = [], seen = new Set();
+  const add = (r, t) => { const k = r+'|'+t.q; if(!seen.has(k)){ seen.add(k); items.push([r,t]); } };
+  ROOTS.forEach(r=>{
+    if(natural(r)){ ['', 'm'].forEach(q=>add(r,TYPE[q])); }
+    if(atLeast('medium')){
+      if(natural(r)) ['dim','aug','maj7','7','m7'].forEach(q=>add(r,TYPE[q]));
+      ['', 'm'].forEach(q=>add(r,TYPE[q]));
+    }
+    if(atLeast('hard')) CHORD_TYPES.forEach(t=>add(r,t));
+  });
+  return items;
+}
+function chordQuestion(){
+  const pool = chordPool();
+  let pick, key;
+  do { pick = pool[rnd(pool.length)]; key = 'c'+pick[0]+pick[1].q; } while(key === lastKey && pool.length > 1);
+  lastKey = key;
+  const [root, type] = pick;
+  const notes = buildChord(root[0], root[1], type);
+  const pcs = a => a.map(n=>pcOf(n.pitch)).sort((x,y)=>x-y).join(',');
+  const seen = new Set([pcs(notes)]);
+  const options = [{label:chordName(root[0],root[1],type), ok:true}];
+  const sameRoot = shuffle(pool.filter(([r,t])=>r===root && t!==type));
+  const sameType = shuffle(pool.filter(([r,t])=>t===type && r!==root));
+  const others = shuffle(pool);
+  [...sameRoot.slice(0,2), ...sameType.slice(0,1), ...sameRoot.slice(2), ...sameType.slice(1), ...others].forEach(([r,t])=>{
+    if(options.length >= 4) return;
+    const sig = pcs(buildChord(r[0], r[1], t));
+    if(seen.has(sig)) return;
+    seen.add(sig); options.push({label:chordName(r[0],r[1],t), ok:false});
+  });
+  return {kind:'chord', notes, midis:notes.map(n=>60+n.pitch), options:shuffle(options), answer:options[0].label};
+}
+
+function renderQuestion(){
+  if(q.kind === 'note'){
+    $('diagram').innerHTML = staffSvg(q.notes, q.clef);
+  } else {
+    const showKeys = S.show==='keys' || S.show==='both', showStaff = S.show==='staff' || S.show==='both';
+    $('diagram').innerHTML = (showStaff ? staffSvg(q.notes, 'treble') : '') + (showKeys ? kbSvg(q.notes.map(n=>n.pitch)) : '');
+  }
+}
+function renderAnswers(){
+  $('answers').innerHTML = q.options.map((o,i)=>`<button type="button" data-i="${i}">${o.label}${o.he?`<span>${o.he}</span>`:''}</button>`).join('');
+}
+function renderScore(){
+  $('score').textContent = stats.total ? `נכון בניסיון הראשון: ${stats.first} מתוך ${stats.total} · רצף נוכחי: ${stats.streak}` : 'בחרו את התשובה הנכונה.';
+}
+function next(){
+  q = S.mode==='notes' ? noteQuestion() : chordQuestion();
+  answered = false; firstTry = true;
+  $('fb').textContent = ''; $('fb').className = 'fb';
+  renderQuestion(); renderAnswers(); renderScore();
+  $('hearArp').hidden = q.kind !== 'chord';
+  if(S.auto) hearNow(false);
+}
+$('answers').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-i]'); if(!b || answered || b.disabled) return;
+  const o = q.options[+b.dataset.i];
+  if(o.ok){
+    answered = true; b.classList.add('ok');
+    stats.total++; if(firstTry){ stats.first++; stats.streak++; } else stats.streak = 0;
+    $('fb').textContent = 'נכון! ✓'; $('fb').className = 'fb ok';
+    document.querySelectorAll('#answers button').forEach(x=>x.disabled = true);
+    renderScore();
+    setTimeout(next, 1000);
+  } else {
+    firstTry = false; b.classList.add('bad'); b.disabled = true;
+    $('fb').textContent = 'לא נכון, נסו שוב'; $('fb').className = 'fb bad';
+  }
+});
+$('mode').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.mode = b.dataset.m; document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('on', x===b));
+  lastKey = ''; drawOpts(); next();
+});
+function hearNow(arp){ if(!q) return; try{ Promise.resolve(PianoAudio.chord(q.midis, {arp})).catch(()=>{}); }catch(e){} }
+$('hear').addEventListener('click', ()=>hearNow(false));
+$('hearArp').addEventListener('click', ()=>hearNow(true));
+drawOpts(); next();
+</script>
+</body>
+</html>

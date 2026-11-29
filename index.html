@@ -82,7 +82,7 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
 <body class="staff-on">
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – אקורדים</h1>
-  <nav><a href="index.html" class="on">אקורדים</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <nav><a href="index.html" class="on">אקורדים</a><a href="practice.html">תרגול קריאה</a><a href="progression.html">מעבר בין אקורדים</a></nav>
   <p class="sub">בחרו תו שורש וקבלו את כל האקורדים ממנו: נוסחה, תווים, מרווחים בעברית, והיפוכים עם דיאגרמת קלידים. לחיצה על ▶ משמיעה את האקורד.</p>
 
   <div class="panel">
@@ -102,6 +102,7 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
   <div id="out"></div>
 </div>
 
+<script src="audio.js"></script>
 <script>
 // ============================================================
 //  נתונים – כאן מוסיפים אקורדים חדשים כשלומדים אותם
@@ -271,22 +272,7 @@ function chainHtml(notes, rootPitchAbs){
 }
 
 // ---------------- אודיו ----------------
-let ctx;
-function tone(midi, t0, dur){
-  const f = 440*Math.pow(2,(midi-69)/12);
-  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-  o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2;
-  const g2 = ctx.createGain(); g2.gain.value=0.25;
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
-  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(0.22,t0+0.01);
-  g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
-  o.start(t0); o2.start(t0); o.stop(t0+dur+.05); o2.stop(t0+dur+.05);
-}
-function play(pitches, arp){
-  ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
-  const t = ctx.currentTime + 0.03;
-  pitches.forEach((p,i)=> tone(60+p, t + (arp? i*0.28 : 0), arp? 1.6 : 1.8));
-}
+function play(pitches, arp){ PianoAudio.chord(pitches.map(p=>60+p), {arp}); }
 
 // ---------------- רינדור ----------------
 let root = {letter:0, acc:0}, filter = 'all', practice = false;
