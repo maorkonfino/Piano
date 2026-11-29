@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת פסנתר – סולמות</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--chip:#efece4;--white:#fdfdfb;--black:#222}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:26px;text-align:right}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:nowrap;direction:rtl;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24px);mask-image:linear-gradient(to right,transparent 0,#000 24px)}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;flex:none;padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+@media(max-width:480px){nav a{padding:6px 10px;font-size:14px}}
+nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sub{color:var(--mute);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{font-size:13px;color:var(--mute);margin-inline-end:4px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.spacer{flex:1}
+details.scale{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+details.scale>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+details.scale>summary::-webkit-details-marker{display:none}
+details.scale>summary::before{content:"▸";color:var(--mute);transition:.15s}
+details.scale[open]>summary::before{transform:rotate(90deg)}
+.cname{font-size:22px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.cheb{color:var(--mute)}
+.alts{display:flex;gap:6px;flex-wrap:wrap;direction:ltr}
+.alt{background:var(--chip);border-radius:6px;padding:0 8px;font-size:13px;color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.body{padding:8px 16px 16px;border-top:1px solid var(--line)}
+.desc{color:var(--mute);margin:6px 0 10px}
+.kb{direction:ltr;margin:8px 0}
+.kb svg{width:100%;height:auto;display:block}
+.staff{direction:ltr;margin:4px 0 8px}
+.staff svg{width:min(100%,420px);height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;direction:ltr;margin:6px 0}
+.chip{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);line-height:1.25}
+.chip small{font-size:11px;color:var(--mute);font-weight:400}
+.chip b{font-family:ui-monospace,Menlo,monospace;font-size:16px}
+.chip.r{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.r small{color:#fff}
+.steps{display:flex;gap:6px;flex-wrap:wrap;direction:ltr;margin:4px 0}
+.step{min-width:34px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--chip);font-weight:700;font-size:13px}
+.h5{margin:12px 0 0;font-size:13px;color:var(--mute);font-weight:600}
+.fing{margin:6px 0}
+.fnums{display:flex;flex-wrap:wrap;gap:3px;direction:ltr;margin-top:3px}
+.fnums span{min-width:22px;text-align:center;padding:1px 4px;border-radius:6px;background:var(--chip);font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:14px}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-weight:700}
+.play{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.play button{font-size:13px;padding:4px 12px}
+.rootpick{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;width:100%;direction:ltr}
+.rootpick button{padding:0;height:52px;font-size:17px;font-weight:700}
+.rootpick button.blk{background:var(--black);color:#fff;border-color:var(--black)}
+.rootpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:0 9px 9px 0}.seg button:last-child{border-radius:9px 0 0 9px}
+@media(max-width:560px){.rootpick button{font-size:12px;height:44px}}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎹 מחברת פסנתר – סולמות</h1>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html">תרגול שמיעה</a><a href="intervals.html">אינטרוולים</a><a href="index.html">אקורדים</a><a href="scales.html" class="on">סולמות</a><a href="circle.html">מעגל הקווינטות</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <p class="sub">בחרו תו שורש וקבלו את כל הסולמות ממנו: תווים, מבנה של טונים וחצאי טונים, קלידים עם אצבוע, וכתב תווים. לחיצה על ▶ משמיעה את הסולם.</p>
+
+  <div class="panel">
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1;min-width:300px"><div class="row" style="margin-bottom:6px"><span class="lbl">בחרו תו שורש:</span><div class="seg" id="spell"><button data-s="1" class="on">♯ דיאז</button><button data-s="-1">♭ במול</button></div></div><div class="rootpick" id="rootpick"></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lbl">יד:</span>
+      <div class="seg" id="hand"><button data-h="R" class="on">ימין</button><button data-h="L">שמאל</button></div>
+      <span class="spacer"></span>
+      <button id="toggleAll">קפל/פרוס הכול</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lbl">הצג:</span>
+      <div class="cats" id="cats"></div>
+    </div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script src="audio.js"></script>
+<script>
+// ============================================================
+//  נתונים – כאן מוסיפים סולמות חדשים כשלומדים אותם
+//  f: דרגות יחסית לסולם מאג׳ור של השורש. b = במול, # = דיאז
+//  open: נפתח כברירת מחדל. back: נוסחת הירידה אם היא שונה מהעלייה
+// ============================================================
+const CATS = {basic:'סולמות בסיסיים', penta:'פנטטוני ובלוז', modes:'מודים'};
+const SCALES = [
+  {id:'major',  he:'מאג׳ור',            cat:'basic', f:['1','2','3','4','5','6','7'],        open:true,  desc:'הסולם הבסיסי. המבנה: טון, טון, חצי, טון, טון, טון, חצי.'},
+  {id:'minor',  he:'מינור טבעי',        cat:'basic', f:['1','2','b3','4','5','b6','b7'],     open:true,  desc:'המינור המקביל של המאג׳ור: אותם תווים כמו הסולם שמתחיל שלוש דרגות מעליו (A מינור = C מאג׳ור).'},
+  {id:'harm',   he:'מינור הרמוני',      cat:'basic', f:['1','2','b3','4','5','b6','7'],      desc:'מינור טבעי עם דרגה 7 מוגבהת. נשמע "ארמוני" בגלל הקפיצה של טון וחצי בין דרגה 6 ל-7.'},
+  {id:'mel',    he:'מינור מלודי (בעלייה)', cat:'basic', f:['1','2','b3','4','5','6','7'],   back:['1','2','b3','4','5','b6','b7'], desc:'בעלייה דרגות 6 ו-7 מוגבהות. בירידה חוזרים למינור הטבעי.'},
+  {id:'majpent',he:'פנטטוני מאג׳ור',    cat:'penta', f:['1','2','3','5','6'],                desc:'חמישה תווים: סולם מאג׳ור בלי דרגות 4 ו-7.'},
+  {id:'minpent',he:'פנטטוני מינור',     cat:'penta', f:['1','b3','4','5','b7'],              desc:'חמישה תווים: מינור טבעי בלי דרגות 2 ו-6.'},
+  {id:'blues',  he:'בלוז',              cat:'penta', f:['1','b3','4','b5','5','b7'],         desc:'פנטטוני מינור עם "תו הבלוז" (דרגה ♭5) באמצע.'},
+  {id:'dorian', he:'דוריאן',            cat:'modes', f:['1','2','b3','4','5','6','b7'],      desc:'מוד מינורי: מינור טבעי עם דרגה 6 מוגבהת. הוא דרגה 2 של סולם מאג׳ור.'},
+  {id:'phryg',  he:'פריגיאן',           cat:'modes', f:['1','b2','b3','4','5','b6','b7'],    desc:'מוד מינורי "ספרדי": מינור טבעי עם דרגה 2 מונמכת. הוא דרגה 3 של סולם מאג׳ור.'},
+  {id:'lydian', he:'לידיאן',            cat:'modes', f:['1','2','3','#4','5','6','7'],       desc:'מוד מאג׳ורי: מאג׳ור עם דרגה 4 מוגבהת. הוא דרגה 4 של סולם מאג׳ור.'},
+  {id:'mixo',   he:'מיקסולידיאן',       cat:'modes', f:['1','2','3','4','5','6','b7'],       desc:'מוד מאג׳ורי "בלוזי": מאג׳ור עם דרגה 7 מונמכת. הוא דרגה 5 של סולם מאג׳ור.'},
+  {id:'locr',   he:'לוקריאן',           cat:'modes', f:['1','b2','b3','4','b5','b6','b7'],   desc:'המוד היציב פחות: מינור טבעי עם דרגות 2 ו-5 מונמכות. הוא דרגה 7 של סולם מאג׳ור.'}
+];
+
+// ---------------- תורת המוזיקה ----------------
+const LETTERS = ['C','D','E','F','G','A','B'];
+const NAT = [0,2,4,5,7,9,11];
+const MAJ = {1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const WP = [0,2,4,5,7,9,11];
+const pcOf = p => ((p%12)+12)%12;
+const isBlack = p => !WP.includes(pcOf(p));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function parseDeg(tok){ const m = tok.match(/^(b*|#*)(\d+)$/); return {acc: m[1] ? (m[1][0]==='#' ? m[1].length : -m[1].length) : 0, deg:+m[2]}; }
+function fmtDeg(tok){ return tok.replace(/bb/g,'𝄫').replace(/b/g,'♭').replace(/#/g,'♯'); }
+function noteName(li, pitch){ const L = ((li%7)+7)%7; const natP = NAT[L] + 12*Math.floor(li/7); return LETTERS[L] + (ACC[pitch-natP] ?? '?'); }
+function buildScale(root, f, octaves = 1){     // octaves אוקטבות, ובסוף עוד תו שורש
+  const rootPitch = NAT[root.letter] + root.acc;
+  const notes = [];
+  for(let o=0; o<octaves; o++) f.forEach(tok=>{
+    const {acc, deg} = parseDeg(tok);
+    const li = root.letter + deg - 1 + 7*o, pitch = rootPitch + MAJ[deg] + acc + 12*o;
+    notes.push({li, pitch, tok, name: noteName(li, pitch), root: tok==='1'});
+  });
+  notes.push({li: root.letter + 7*octaves, pitch: rootPitch + 12*octaves, tok:'1', name: noteName(root.letter+7*octaves, rootPitch+12*octaves), oct:true, root:true});
+  return notes;
+}
+// מאחדים אצבוע של אוקטבה אחת לשתי אוקטבות: ביד ימין המחזור בן 7 התווים חוזר, ביד שמאל הבלוק a[1..7] חוזר
+const twoOctFing = (a, hand) => hand==='R' ? [...a.slice(0,7), ...a.slice(0,7), a[7]] : [a[0], ...a.slice(1,8), ...a.slice(1,8)];
+const rootName = r => LETTERS[r.letter] + ACC[r.acc];
+
+// ---------------- אצבוע ----------------
+// מחפשים את האצבוע הזול ביותר לפי כללים: האגודל (1) לא על קליד שחור, האצבע הקטנה (5) מעדיפה לבן,
+// עוברים עם האגודל מתחת ליד אחרי אצבע 3 או 4, ומתחילים באגודל (ביד ימין) או באצבע 5 (ביד שמאל).
+function fingering(pitches, hand){
+  const n = pitches.length, INF = 1e9;
+  const place = (f, p) => (f===1 && isBlack(p) ? 8 : 0) + (f===5 && isBlack(p) ? 2 : 0);
+  const trans = (f, g, d) => {      // עלות מעבר מאצבע f לאצבע g (בעלייה בצליל), d = גודל הצעד בחצאי טונים
+    if(hand === 'R'){
+      if(g === f+1) return d <= 2 ? 0 : (d === 3 ? 0.5 : 2);
+      if(g === f+2) return d >= 3 ? 0.5 : 2.5;
+      if(g === f+3) return d >= 4 ? 1.5 : 5;
+      if(g === 1 && f >= 2) return f===3 ? 1.5 : (f===4 ? 1.7 : (f===2 ? 4 : 6));
+    } else {
+      if(g === f-1) return d <= 2 ? 0 : (d === 3 ? 0.5 : 2);
+      if(g === f-2) return d >= 3 ? 0.5 : 2.5;
+      if(g === f-3) return d >= 4 ? 1.5 : 5;
+      if(f === 1 && g >= 2) return g===3 ? 1.5 : (g===4 ? 1.7 : (g===2 ? 4 : 6));
+    }
+    return INF;
+  };
+  const start = f => hand==='R' ? (f===1 ? 0 : 0.4) : (f===5 ? 0 : 0.4);
+  const end = f => hand==='R' ? (f===5 ? 0 : 0.3) : (f===1 ? 0 : 0.3);
+  const dp = [], back = [];
+  for(let i=0;i<n;i++){
+    dp[i] = Array(6).fill(INF); back[i] = Array(6).fill(0);
+    for(let f=1; f<=5; f++){
+      if(i === 0){ dp[i][f] = start(f) + place(f, pitches[i]); continue; }
+      const d = pitches[i] - pitches[i-1];
+      for(let g=1; g<=5; g++){
+        if(dp[i-1][g] >= INF) continue;
+        const t = trans(g, f, d); if(t >= INF) continue;
+        const v = dp[i-1][g] + t + place(f, pitches[i]);
+        if(v < dp[i][f]){ dp[i][f] = v; back[i][f] = g; }
+      }
+    }
+  }
+  let bf = 1, bv = INF;
+  for(let f=1; f<=5; f++){ const v = dp[n-1][f] + end(f); if(v < bv){ bv = v; bf = f; } }
+  const out = Array(n); let f = bf;
+  for(let i=n-1;i>=0;i--){ out[i] = f; f = back[i][f]; }
+  return out;
+}
+
+// אצבוע מקובל לסולמות המאג׳ור והמינור הטבעי (לפי הצליל של השורש: 0 = דו, 1 = דו♯ וכו׳). לשאר הסולמות מחשבים לפי הכללים למעלה.
+const STD_FING = {
+  R: {
+    major:{0:[1,2,3,1,2,3,4,5],7:[1,2,3,1,2,3,4,5],2:[1,2,3,1,2,3,4,5],9:[1,2,3,1,2,3,4,5],4:[1,2,3,1,2,3,4,5],11:[1,2,3,1,2,3,4,5],5:[1,2,3,4,1,2,3,4],
+          10:[4,1,2,3,1,2,3,4],3:[3,1,2,3,4,1,2,3],8:[3,4,1,2,3,1,2,3],1:[2,3,1,2,3,4,1,2],6:[2,3,4,1,2,3,1,2]},
+    minor:{9:[1,2,3,1,2,3,4,5],4:[1,2,3,1,2,3,4,5],11:[1,2,3,1,2,3,4,5],2:[1,2,3,1,2,3,4,5],7:[1,2,3,1,2,3,4,5],0:[1,2,3,1,2,3,4,5],5:[1,2,3,4,1,2,3,4],
+          6:[3,4,1,2,3,1,2,3],1:[3,4,1,2,3,1,2,3],8:[3,4,1,2,3,1,2,3],3:[3,1,2,3,4,1,2,3],10:[2,1,2,3,1,2,3,4]}
+  },
+  L: {
+    major:{0:[5,4,3,2,1,3,2,1],2:[5,4,3,2,1,3,2,1],4:[5,4,3,2,1,3,2,1],5:[5,4,3,2,1,3,2,1],7:[5,4,3,2,1,3,2,1],9:[5,4,3,2,1,3,2,1],11:[4,3,2,1,4,3,2,1],
+          6:[4,3,2,1,3,2,1,4],1:[3,2,1,4,3,2,1,3],8:[3,2,1,4,3,2,1,3],3:[3,2,1,4,3,2,1,3],10:[3,2,1,4,3,2,1,3]}
+  }
+};
+
+// ---------------- ציור ----------------
+function kbSvg(items, start, end){
+  const W = 22, HW = 96, HB = 60;
+  const by = new Map(items.map(n=>[n.pitch, n]));
+  const whites = [], blacks = [], idx = {}; let wi = 0;
+  for(let p=start;p<=end;p++){ if(WP.includes(pcOf(p))){ idx[p]=wi; whites.push({p,x:wi*W}); wi++; } }
+  for(let p=start;p<=end;p++){ if(!WP.includes(pcOf(p)) && idx[p-1]!==undefined) blacks.push({p,x:idx[p-1]*W+W*0.66}); }
+  const fill = n => n.root ? 'var(--accent)' : 'var(--tone)';
+  let s = `<svg viewBox="0 0 ${wi*W} ${HW+2}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="הסולם על הקלידים">`;
+  whites.forEach(k=>{ const n = by.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W}" height="${HW}" rx="3" fill="${n?fill(n):'var(--white)'}" stroke="var(--mute)"/>`;
+    if(n){
+      s += `<text x="${k.x+W/2}" y="${HW-24}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${n.finger}</text>`;
+      s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n.name}</text>`;
+    } else if(pcOf(k.p)===0) s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="9" fill="var(--mute)">C${Math.floor(k.p/12)+4}</text>`; });
+  blacks.forEach(k=>{ const n = by.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W*0.62}" height="${HB}" rx="2" fill="${n?fill(n):'var(--black)'}" stroke="var(--black)"/>`;
+    if(n){
+      s += `<text x="${k.x+W*0.31}" y="${HB-24}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${n.finger}</text>`;
+      s += `<text x="${k.x+W*0.31}" y="${HB-7}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${n.name}</text>`;
+    } });
+  return s + '</svg>';
+}
+const clefG = (x,y) => `<g transform="translate(${x},${y})" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 28C-5 33 2 33 2 27L3 -30C3 -42 9 -46 12 -40C15 -33 6 -24 -4 -16C-14 -7 -9 10 4 10C14 10 17 -2 9 -7C3 -10 -4 -4 -1 3"/></g>`;
+const clefF = (x,y) => `<g transform="translate(${x},${y})" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"><path fill="none" d="M-3 0C1 -10 15 -8 14 5C13 15 4 23 -9 29"/><circle cx="-3" cy="0" r="3.2" fill="var(--ink)" stroke="none"/><circle cx="19" cy="-5" r="1.8" fill="var(--ink)" stroke="none"/><circle cx="19" cy="5" r="1.8" fill="var(--ink)" stroke="none"/></g>`;
+function staffSvg(notes, clef){      // הצליל הנמוך ראשון, כל תו באותה שורה אופקית
+  const STEP = 5, y = li => 60 - li*STEP, ink = 'var(--ink)';
+  const lo = clef==='treble' ? 2 : -10, hi = lo + 8;
+  const X0 = 66, DX = 26, W = X0 + (notes.length-1)*DX + 26;
+  let g = '';
+  for(let k=lo;k<=hi;k+=2) g += `<line x1="8" x2="${W-4}" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`;
+  g += clef==='treble' ? clefG(28, y(4)) : clefF(26, y(-4));
+  notes.forEach((n,i)=>{
+    const x = X0 + i*DX;
+    for(let k=lo-2; k>=n.li; k-=2) g += `<line x1="${x-11}" x2="${x+11}" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`;
+    for(let k=hi+2; k<=n.li; k+=2) g += `<line x1="${x-11}" x2="${x+11}" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`;
+    const acc = n.name.slice(1);
+    if(acc){
+      if(acc==='\u{1D12A}') g += `<path d="M${x-19} ${y(n.li)-4}L${x-11} ${y(n.li)+4}M${x-11} ${y(n.li)-4}L${x-19} ${y(n.li)+4}" stroke="${ink}" stroke-width="2"/>`;
+      else g += `<text x="${x-15}" y="${y(n.li)+7}" text-anchor="middle" font-size="22" fill="${ink}">${acc==='\u{1D12B}'?'♭♭':acc}</text>`;
+    }
+    g += `<ellipse cx="${x}" cy="${y(n.li)}" rx="6.5" ry="4.5" fill="${n.root?'var(--accent)':'none'}" stroke="${n.root?'var(--accent)':ink}" stroke-width="1.8" transform="rotate(-20 ${x} ${y(n.li)})"/>`;
+  });
+  const lis = notes.map(n=>n.li);
+  const top = Math.min(clef==='treble' ? y(4)-52 : y(hi)-14, y(Math.max(...lis))-12);
+  const bot = Math.max(y(lo)+(clef==='treble'?30:14), y(Math.min(...lis))+12);
+  return `<svg viewBox="0 ${top} ${W} ${bot-top}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="הסולם בכתב תווים">${g}</svg>`;
+}
+
+// ---------------- רינדור ----------------
+let root = {letter:0, acc:0}, filter = 'all', hand = 'R', spell = 1;
+const stepSym = d => d===1 ? 'ח' : (d===2 ? 'ט' : (d===3 ? 'ט½' : d+'ח'));
+function play(midis, desc){
+  const seq = (desc ? [...midis].reverse() : midis).map(m=>({notes:[m]}));
+  try{ PianoAudio.unlock(); Promise.resolve(PianoAudio.sequence(seq, 0.3)).catch(()=>{}); }catch(e){}
+}
+function render(){
+  const out = document.getElementById('out');
+  const list = SCALES.filter(s=> filter==='all' || s.cat===filter);
+  if(!list.length){ out.innerHTML = '<div class="empty">אין סולמות בקטגוריה</div>'; return; }
+  const rn = rootName(root);
+  const rootP = NAT[root.letter] + root.acc;
+  const lower = rootP >= 6 ? -12 : 0;                 // F♯ ומעלה מתחילים אוקטבה נמוכה, כדי ששתי האוקטבות לא יצאו גבוהות מדי
+  const shift = lower + (hand==='L' ? -12 : 0), lshift = shift / 12 * 7;
+  let html = '';
+  list.forEach((s,si)=>{
+    const one = buildScale(root, s.f, 1).map(n=>({...n, pitch:n.pitch+shift, li:n.li+lshift}));       // אוקטבה אחת (לתווים ולמבנה)
+    const notes = buildScale(root, s.f, 2).map(n=>({...n, pitch:n.pitch+shift, li:n.li+lshift}));     // שתי אוקטבות
+    const rpc = pcOf(rootP);
+    const std = STD_FING[hand][s.id] && STD_FING[hand][s.id][rpc];
+    const fing = std ? twoOctFing(std, hand) : fingering(notes.map(n=>n.pitch), hand);
+    const items = notes.map((n,i)=>({pitch:n.pitch, name:n.name, finger:fing[i], root:!!n.root}));
+    const staffNotes = notes.map(n=>({li:n.li, name:n.name, root:!!n.root}));
+    const half = (notes.length-1)/2;                 // אינדקס תו השורש האמצעי: האוקטבה השנייה מתחילה בו
+    const lowP = Math.min(...notes.map(n=>n.pitch)), topP = Math.max(...notes.map(n=>n.pitch));
+    const start = Math.floor(lowP/12)*12, end = Math.min(start+35, topP + (isBlack(topP) ? 2 : 1));
+    const steps = []; for(let i=1;i<one.length;i++) steps.push(one[i].pitch - one[i-1].pitch);
+    const midis = notes.map(n=>60+n.pitch);
+    const backNotes = s.back ? buildScale(root, s.back, 2).map(n=>60+n.pitch+shift) : null;
+    const down = [...fing].reverse();
+    html += `<details class="scale"${s.open?' open':''} data-id="${s.id}">
+      <summary><span class="cname">${esc(rn)}</span><span class="cheb">${s.he}</span>
+      <span class="alts">${one.map(n=>`<span class="alt">${esc(n.name)}</span>`).join('')}</span></summary>
+      <div class="body">
+        <div class="desc">${s.desc}</div>
+        <div class="h5">התווים והדרגות</div>
+        <div class="chips">${one.map((n,i)=>`<div class="chip${(i===0||n.oct)?' r':''}"><small>${fmtDeg(n.tok)}</small><b>${esc(n.name)}</b></div>`).join('')}</div>
+        <div class="h5">המבנה (ט = טון, ח = חצי טון)</div>
+        <div class="steps">${steps.map(d=>`<span class="step">${stepSym(d)}</span>`).join('')}</div>
+        <div class="h5">קלידים ואצבוע, שתי אוקטבות (${hand==='R'?'יד ימין':'יד שמאל'})</div>
+        <div class="kb">${kbSvg(items, start, end)}</div>
+        <div class="fing">אצבעות בעלייה:<div class="fnums">${fing.map(x=>`<span>${x}</span>`).join('')}</div></div>
+        <div class="fing">אצבעות בירידה:<div class="fnums">${down.map(x=>`<span>${x}</span>`).join('')}</div></div>
+        <div class="h5">כתב תווים</div>
+        <div class="staff">${staffSvg(staffNotes.slice(0, half+1), hand==='R'?'treble':'bass')}${staffSvg(staffNotes.slice(half), hand==='R'?'treble':'bass')}</div>
+        <div class="play"><button type="button" data-m="${midis.join(',')}" data-d="0">▶ בעלייה</button><button type="button" data-m="${(backNotes||midis).join(',')}" data-d="1">▶ בירידה</button></div>
+      </div></details>`;
+  });
+  out.innerHTML = html;
+}
+
+// ---------------- בקרה ----------------
+const PC_LETTER = {0:[0,0],2:[1,0],4:[2,0],5:[3,0],7:[4,0],9:[5,0],11:[6,0]};
+function pcToRoot(pc){
+  if(PC_LETTER[pc]) return {letter:PC_LETTER[pc][0], acc:0};
+  return spell===1 ? {letter:PC_LETTER[pc-1][0], acc:1} : {letter:PC_LETTER[pc+1][0], acc:-1};
+}
+function setRoot(r){ root = r; drawPick(pcOf(NAT[r.letter]+r.acc)); render(); }
+function drawPick(selPc){
+  const pick = document.getElementById('rootpick'); pick.innerHTML = '';
+  for(let pc=0; pc<12; pc++){
+    const r = pcToRoot(pc), b = document.createElement('button');
+    b.textContent = LETTERS[r.letter]+ACC[r.acc];
+    if(!PC_LETTER[pc]) b.classList.add('blk');
+    if(pc===selPc) b.classList.add('on');
+    b.onclick = ()=>setRoot(r);
+    pick.appendChild(b);
+  }
+}
+document.querySelectorAll('#spell button').forEach(b=>b.onclick=()=>{
+  spell = +b.dataset.s;
+  document.querySelectorAll('#spell button').forEach(x=>x.classList.toggle('on',x===b));
+  setRoot(pcToRoot(pcOf(NAT[root.letter]+root.acc)));
+});
+document.querySelectorAll('#hand button').forEach(b=>b.onclick=()=>{
+  hand = b.dataset.h;
+  document.querySelectorAll('#hand button').forEach(x=>x.classList.toggle('on',x===b));
+  const openIds = new Set([...document.querySelectorAll('details.scale[open]')].map(d=>d.dataset.id));
+  render();
+  document.querySelectorAll('details.scale').forEach(d=>{ d.open = openIds.has(d.dataset.id); });   // שומרים מה שהיה פתוח
+});
+const catsEl = document.getElementById('cats');
+[['all','הכול'],...Object.entries(CATS)].forEach(([k,t])=>{ const b=document.createElement('button'); b.textContent=t; b.dataset.k=k; if(k==='all') b.classList.add('on');
+  b.onclick=()=>{ filter=k; catsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); render(); }; catsEl.appendChild(b); });
+document.getElementById('toggleAll').onclick = ()=>{ const ds=[...document.querySelectorAll('details.scale')]; const open=ds.some(d=>d.open); ds.forEach(d=>d.open=!open); };
+document.getElementById('out').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-m]'); if(!b) return;
+  play(b.dataset.m.split(',').map(Number), b.dataset.d==='1');   // בירידה: אותם תווים בסדר הפוך (במינור מלודי: תווי המינור הטבעי)
+});
+setRoot({letter:0, acc:0});
+</script>
+</body>
+</html>
