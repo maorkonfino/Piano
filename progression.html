@@ -178,6 +178,7 @@ function match(A, B){
 const centerPenalty = v => 0.15 * Math.abs(v.reduce((s,n)=>s+n.pitch,0)/v.length - 9);
 function chooseVoicings(bases){
   const cands = bases.map(candidates);
+  if(bases.length === 1) cands[0] = cands[0].filter(c => c.inv === 0);
   const dp = [], back = [];
   cands.forEach((cs,k)=>{
     dp[k] = []; back[k] = [];
@@ -305,7 +306,7 @@ function render(){
       <div class="two">
         <div class="box"><h4>צורה בסיסית <span>(מצב יסוד, יד ימין)</span></h4><div class="kb">${kbSvg(basicItems, START, END)}</div>
           <div class="fing">תווים: <span class="notes">${base.map(n=>n.name).join(' ')}</span></div></div>
-        <div class="box"><h4>צורה מוצעת <span>(${INV_HE[v.inv]}, ${k>0?'הכי קרובה לאקורד הקודם':'מתאימה להמשך'})</span></h4><div class="kb">${kbSvg(sugItems, START, END)}</div>
+        <div class="box"><h4>צורה מוצעת <span>(${INV_HE[v.inv]}, ${k>0?'הכי קרובה לאקורד הקודם':(prog.length>1?'מתאימה להמשך':'נוחה לנגינה')})</span></h4><div class="kb">${kbSvg(sugItems, START, END)}</div>
           <div class="fing">יד ימין, אצבעות <span class="mono">${v.fingers.join('-')}</span> על <span class="notes">${v.notes.map(n=>n.name).join(' ')}</span> · יד שמאל, אצבע 5 על <span class="mono">${bassNames[k]}</span>${hasOpt?'<br><span class="optnote">התו הסגול ביד ימין אופציונלי: היד השמאלית כבר מנגנת אותו בבס.</span>':''}</div></div>
       </div></div>`;
     if(k < chords.length-1){

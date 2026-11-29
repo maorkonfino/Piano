@@ -113,8 +113,8 @@ function staffSvg(notes, clef){
   const cols = [];
   [...list].reverse().forEach(n=>{
     const acc = n.name.slice(1); if(!acc) return;
-    let c = 0; while(cols[c] !== undefined && Math.abs(cols[c]-n.li) < 6) c++;
-    cols[c] = n.li;
+    let c = 0; while((cols[c]||[]).some(l=>Math.abs(l-n.li) < 4)) c++;
+    (cols[c] = cols[c]||[]).push(n.li);
     const ax = X - 22 - c*13, ay = y(n.li);
     if(acc==='\u{1D12A}') g += `<path d="M${ax-4} ${ay-4}L${ax+4} ${ay+4}M${ax+4} ${ay-4}L${ax-4} ${ay+4}" stroke="${ink}" stroke-width="2"/>`;
     else g += `<text x="${ax}" y="${ay+6}" text-anchor="middle" font-size="22" fill="${ink}">${acc==='\u{1D12B}'?'♭♭':acc}</text>`;
