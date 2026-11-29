@@ -68,8 +68,42 @@
       events.forEach(e=> synthNote(e.midi, t + e.at, Math.max(1.2, e.dur), e.vel));
     }
   }
+  // ---------- פתיחת האודיו בתוך לחיצה (חובה בטלפונים) ----------
+  let silentEl = null;
+  function silentWav(){                       // קובץ שקט קצר, כדי שבאייפון הצליל לא יושתק במצב שקט
+    const n = 800, buf = new ArrayBuffer(44 + n*2), v = new DataView(buf);
+    const w = (o,s)=>{ for(let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+    w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,8000,true); v.setUint32(28,16000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+    return URL.createObjectURL(new Blob([buf], {type:'audio/wav'}));
+  }
+  function unlock(){
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    try{
+      if(!silentEl){ silentEl = new Audio(silentWav()); silentEl.loop = true; silentEl.setAttribute('playsinline',''); }
+      const p = silentEl.play(); if(p && p.catch) p.catch(()=>{});
+    }catch(e){}
+    try{
+      if(typeof Tone !== 'undefined'){
+        Tone.start();
+        const c = Tone.context.rawContext, b = c.createBuffer(1,1,22050), s = c.createBufferSource();
+        s.buffer = b; s.connect(c.destination); s.start(0);
+      }
+      if(ctx && ctx.state === 'suspended') ctx.resume();
+    }catch(e){}
+  }
+  // האם אפשר להתחיל לנגן בלי שהמשתמש לחץ? (תלוי בדפדפן)
+  async function canAutoplay(){
+    try{
+      await loadPiano();
+      if(typeof Tone === 'undefined') return false;
+      await Promise.race([Tone.start(), new Promise(r=>setTimeout(r,500))]);
+      return Tone.context.rawContext.state === 'running';
+    }catch(e){ return false; }
+  }
   window.PianoAudio = {
     preload(){ return loadPiano(); },   // טעינה מראש של הדגימות (בלי להשמיע כלום)
+    unlock, canAutoplay,
     // אקורד אחד: midis מהנמוך לגבוה. arp=true מנגן תו אחרי תו
     chord(midis, opts){
       const arp = opts && opts.arp, n = midis.length;
