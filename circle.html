@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת פסנתר – מעגל הקווינטות</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--tonebg:#dbe6f8;--chip:#efece4;--white:#fdfdfb;--black:#222}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--tonebg:#233250;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:26px;text-align:right}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:nowrap;direction:rtl;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24px);mask-image:linear-gradient(to right,transparent 0,#000 24px)}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;flex:none;padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+@media(max-width:480px){nav a{padding:6px 10px;font-size:14px}}
+nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sub{color:var(--mute);margin:0 0 14px}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:0 9px 9px 0}.seg button:last-child{border-radius:9px 0 0 9px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.lbl{font-size:13px;color:var(--mute)}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-weight:700}
+h2{margin:0 0 8px;font-size:17px}
+.wheelwrap{display:flex;justify-content:center;direction:ltr}
+.wheelwrap svg{width:min(100%,420px);height:auto;display:block;-webkit-tap-highlight-color:transparent}
+.seg2{display:flex;justify-content:center;margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cols .card{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.chip{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:var(--chip);line-height:1.25}
+.chip small{font-size:11px;color:var(--mute);font-weight:400}
+.chip b{font-family:ui-monospace,Menlo,monospace;font-size:16px}
+button.chip:hover{border-color:var(--accent)}
+.sig{direction:ltr;display:flex;justify-content:center}
+.sig svg{width:min(100%,260px);height:auto;display:block}
+.nb{display:grid;gap:6px}
+.nb div{display:flex;flex-direction:column;gap:2px;padding:6px 0;border-top:1px solid var(--line)}
+.nb div:first-child{border-top:0}
+.nb a,.lnk{color:var(--accent);text-decoration:none;font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px;justify-content:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-2px}
+ul.rules{margin:0;padding:0 18px 0 0}
+ul.rules li{margin:4px 0}
+.play{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎹 מחברת פסנתר – מעגל הקווינטות</h1>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html">תרגול שמיעה</a><a href="intervals.html">אינטרוולים</a><a href="circle.html" class="on">מעגל הקווינטות</a><a href="index.html">אקורדים</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <p class="sub">לחצו על מפתח במעגל: מאג׳ור בטבעת החיצונית, והמינור המקביל לו בפנימית. מתחת תקבלו את סימני המפתח, הסולם והאקורדים שלו.</p>
+
+  <div class="panel">
+    <div class="wheelwrap" id="wheel"></div>
+    <div class="seg2" id="alt" hidden></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>המפתח שנבחר</span><span><i style="background:var(--tonebg);border:1px solid var(--tone)"></i>המפתחות שהאקורדים שלהם בסולם</span></div>
+  </div>
+
+  <div class="panel">
+    <div class="row"><div class="seg" id="mode"><button type="button" data-m="maj" class="on">מאג׳ור</button><button type="button" data-m="min">מינור טבעי</button></div>
+      <h2 id="title" style="margin:0"></h2></div>
+  </div>
+
+  <div class="cols">
+    <div class="card"><h2>סימני המפתח</h2><div class="sig" id="sig"></div><div id="sigtxt" style="margin-top:8px"></div></div>
+    <div class="card"><h2>הסולם</h2><div class="chips" id="scale"></div><div class="play"><button type="button" id="playScale">▶ נגן סולם</button></div>
+      <div class="lbl" style="margin-top:10px" id="relnote"></div></div>
+    <div class="card"><h2>האקורדים בסולם</h2>
+      <div class="row" style="margin-bottom:8px"><div class="seg" id="ctype"><button type="button" data-c="tri" class="on">טריאדות</button><button type="button" data-c="sev">ספטאקורדים</button></div></div>
+      <div class="chips" id="chords"></div>
+      <div class="play"><button type="button" id="playCad"></button><a class="lnk" id="toProg" href="progression.html" style="align-self:center">פתחו את האקורדים במעבר בין אקורדים ←</a></div></div>
+    <div class="card"><h2>מפתחות שכנים</h2><div class="nb" id="nb"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><h2>איך המעגל עובד</h2>
+    <ul class="rules">
+      <li>כל צעד <b>עם כיוון השעון</b> הוא קווינטה למעלה, ומוסיף דיאז אחד (או מוריד במול אחד).</li>
+      <li>כל צעד <b>נגד כיוון השעון</b> הוא קווינטה למטה (קוורטה למעלה), ומוסיף במול אחד.</li>
+      <li>סדר הדיאזים: <span class="mono">F C G D A E B</span> (פה דו סול רה לה מי סי). סדר הבמולים הוא ההפוך: <span class="mono">B E A D G C F</span>.</li>
+      <li>לזהות מפתח לפי דיאזים: התו שחצי טון מעל הדיאז האחרון הוא הטוניקה המאג׳ורית.</li>
+      <li>לזהות מפתח לפי במולים: הטוניקה המאג׳ורית היא הבמול השני מהסוף (ובמפתח עם במול אחד, פה מאג׳ור).</li>
+      <li>למעלה בשעה 12 נמצא דו מאג׳ור בלי סימנים. למטה המפתחות נפגשים: <span class="mono">F♯</span> ו-<span class="mono">G♭</span> הם אותו צליל על הפסנתר (וכך גם <span class="mono">B</span> ו-<span class="mono">C♭</span>, וגם <span class="mono">C♯</span> ו-<span class="mono">D♭</span>).</li>
+    </ul></div>
+</div>
+<script src="audio.js"></script>
+<script>
+// ================= תורת המוזיקה =================
+const LETTERS = ['C','D','E','F','G','A','B'];
+const NAT = [0,2,4,5,7,9,11];
+const MAJ = [0,2,4,5,7,9,11];
+const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const $ = id => document.getElementById(id);
+function noteName(li, pitch){ const L = ((li%7)+7)%7; const natP = NAT[L] + 12*Math.floor(li/7); return LETTERS[L] + (ACC[pitch-natP] ?? '?'); }
+// 12 מקומות על המעגל, בכיוון השעון מדו. [מפתח עם דיאזים, מפתח עם במולים אם שונה] כשכל מפתח הוא {letter, acc}
+const K = (letter, acc=0) => ({letter, acc});
+const POS = [
+  [K(0)], [K(4)], [K(1)], [K(5)], [K(2)],
+  [K(6), K(0,-1)], [K(3,1), K(4,-1)], [K(0,1), K(1,-1)],
+  [K(5,-1)], [K(2,-1)], [K(6,-1)], [K(3)]
+];
+function scaleOf(k){            // סולם מאג׳ור מאויית
+  const tp = NAT[k.letter] + k.acc;
+  return MAJ.map((m,i)=>({li:k.letter+i, pitch:tp+m, name:noteName(k.letter+i, tp+m)}));
+}
+const majName = k => scaleOf(k)[0].name;
+const minName = k => scaleOf(k)[5].name + 'm';
+function sigOf(k){
+  const acc = scaleOf(k).filter(n=>n.name.length>1);
+  const type = acc.length ? (acc[0].name[1]==='♯' ? '♯' : '♭') : '';
+  return {count:acc.length, type};
+}
+const SHARP_ORDER = ['F','C','G','D','A','E','B'], FLAT_ORDER = ['B','E','A','D','G','C','F'];
+// מקום האות על החמשה (דו אמצעי = 0): דיאזים/במולים במפתח סול
+const SHARP_LI = {F:10,C:7,G:11,D:8,A:5,E:9,B:6}, FLAT_LI = {B:6,E:9,A:5,D:8,G:4,C:7,F:3};
+
+// ================= מצב =================
+let pos = 0, alt = [0,0,0,0,0,0,0,0,0,0,0,0], mode = 'maj', ctype = 'tri';
+const curKey = () => POS[pos][POS[pos].length>1 && alt[pos] ? 1 : 0];
+
+// ================= ציור המעגל =================
+function sector(cx, cy, r1, r2, a1, a2){
+  const p = (r,a)=>[cx + r*Math.cos(a*Math.PI/180), cy + r*Math.sin(a*Math.PI/180)].map(x=>x.toFixed(2));
+  const [x1,y1]=p(r1,a1),[x2,y2]=p(r1,a2),[x3,y3]=p(r2,a2),[x4,y4]=p(r2,a1);
+  return `M${x1} ${y1}A${r1} ${r1} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${r2} ${r2} 0 0 0 ${x4} ${y4}Z`;
+}
+function drawWheel(){
+  const cx = 200, cy = 200, R1 = 194, R2 = 140, R3 = 136, R4 = 92;
+  let s = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="מעגל הקווינטות">`;
+  const near = new Set([ (pos+11)%12, pos, (pos+1)%12 ]);
+  for(let i=0;i<12;i++){
+    const th = -90 + 30*i, a1 = th-15, a2 = th+15;
+    const keys = POS[i], main = keys[0], altk = keys[1];
+    const k = (i===pos) ? curKey() : main;
+    const isSel = i===pos;
+    const near_ = near.has(i);
+    const fillMaj = isSel && mode==='maj' ? 'var(--accent)' : (near_ ? 'var(--tonebg)' : 'var(--chip)');
+    const fillMin = isSel && mode==='min' ? 'var(--accent)' : (near_ ? 'var(--tonebg)' : 'var(--chip)');
+    const strokeNear = near_ ? 'var(--tone)' : 'var(--line)';
+    const white = (sel, md)=> (isSel && mode===md) ? '#fff' : 'var(--ink)';
+    const lab = (r, txt, size, weight, color) => {
+      const x = cx + r*Math.cos(th*Math.PI/180), y = cy + r*Math.sin(th*Math.PI/180);
+      const lines = String(txt).split(' / '), gap = size*1.05, y0 = y - (lines.length-1)*gap/2;
+      return lines.map((t,j)=>`<text x="${x.toFixed(1)}" y="${(y0+j*gap).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="${weight}" fill="${color}" style="pointer-events:none">${t}</text>`).join('');
+    };
+    const sigTxt = kk => { const g = sigOf(kk); return g.count ? g.count + g.type : '0'; };
+    const majTxt = altk ? majName(main) + ' / ' + majName(altk) : majName(main);
+    const minTxt = altk ? minName(main) + ' / ' + minName(altk) : minName(main);
+    const sigT = altk ? sigTxt(main) + ' / ' + sigTxt(altk) : sigTxt(main);
+    s += `<path data-pos="${i}" data-m="maj" d="${sector(cx,cy,R1,R2,a1,a2)}" fill="${fillMaj}" stroke="${strokeNear}" stroke-width="1.5" style="cursor:pointer"/>`;
+    s += `<path data-pos="${i}" data-m="min" d="${sector(cx,cy,R3,R4,a1,a2)}" fill="${fillMin}" stroke="${strokeNear}" stroke-width="1.5" style="cursor:pointer"/>`;
+    s += lab(altk ? 168 : 170, majTxt, altk ? 14 : 22, 700, white(0,'maj'));
+    if(!altk) s += lab(150, sigT, 11, 400, (isSel && mode==='maj') ? '#fff' : 'var(--mute)');
+    s += lab(116, minTxt, altk ? 11 : 16, 600, white(0,'min'));
+  }
+  const k = curKey(), g = sigOf(k);
+  s += `<circle cx="${cx}" cy="${cy}" r="86" fill="var(--card)" stroke="var(--line)"/>`;
+  s += `<text x="${cx}" y="${cy-18}" text-anchor="middle" font-size="40" font-weight="800" fill="var(--ink)">${mode==='maj'?majName(k):minName(k)}</text>`;
+  s += `<text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="15" fill="var(--mute)">${mode==='maj'?'מאג׳ור':'מינור'}</text>`;
+  s += `<text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--accent)">${g.count ? g.count + ' ' + (g.type==='♯'?'דיאזים':'במולים') : 'בלי סימנים'}</text>`;
+  return s + '</svg>';
+}
+
+// ================= חמשה עם סימני מפתח =================
+const clefG = (x,y) => `<g transform="translate(${x},${y})" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 28C-5 33 2 33 2 27L3 -30C3 -42 9 -46 12 -40C15 -33 6 -24 -4 -16C-14 -7 -9 10 4 10C14 10 17 -2 9 -7C3 -10 -4 -4 -1 3"/></g>`;
+function sigSvg(k){
+  const g = sigOf(k), STEP = 5, y = li => 60 - li*STEP;
+  let s = '';
+  for(let li=2; li<=10; li+=2) s += `<line x1="8" x2="170" y1="${y(li)}" y2="${y(li)}" stroke="var(--ink)" stroke-width="1"/>`;
+  s += clefG(26, y(4));
+  const order = g.type==='♯' ? SHARP_ORDER : FLAT_ORDER, map = g.type==='♯' ? SHARP_LI : FLAT_LI;
+  for(let i=0;i<g.count;i++){
+    const L = order[i];
+    s += `<text x="${52 + i*13}" y="${y(map[L]) + 7}" text-anchor="middle" font-size="24" fill="var(--ink)">${g.type}</text>`;
+  }
+  return `<svg viewBox="0 -14 180 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="סימני המפתח">${s}</svg>`;
+}
+
+// ================= סולם ואקורדים =================
+function modeInfo(){
+  const k = curKey(), notes = scaleOf(k), s = mode==='maj' ? 0 : 5;
+  const sc = n => ({...notes[(s+n)%7], pitch: notes[(s+n)%7].pitch + 12*Math.floor((s+n)/7)});
+  return {k, notes, s, sc};
+}
+const ROMAN = ['I','II','III','IV','V','VI','VII'];
+function chordsOf(){
+  const {sc} = modeInfo();
+  return [0,1,2,3,4,5,6].map(d=>{
+    const r = sc(d), t = sc(d+2).pitch-r.pitch, f = sc(d+4).pitch-r.pitch, sv = sc(d+6).pitch-r.pitch;
+    let q = t===4 ? (f===7?'':'aug') : (f===7?'m':'dim');
+    let q7 = t===4 ? (f===7 ? (sv===11?'maj7':'7') : 'aug7') : (f===7 ? (sv===10?'m7':'mMaj7') : (sv===10?'m7b5':'dim7'));
+    const minorish = t===3;
+    const rn = (minorish ? ROMAN[d].toLowerCase() : ROMAN[d]) + (q==='dim' ? '°' : '');
+    return {d, root:r.name, q, q7, rn, pitches: ctype==='tri' ? [r.pitch, sc(d+2).pitch, sc(d+4).pitch] : [r.pitch, sc(d+2).pitch, sc(d+4).pitch, sc(d+6).pitch]};
+  });
+}
+const sym = (root, q) => (root + q).replace(/♯/g,'#').replace(/♭/g,'b');
+const midiOf = ps => { const lo = Math.min(...ps); const sh = lo > 5 ? -12 : 0; return ps.map(p=>60+p+sh); };
+
+function render(){
+  $('wheel').innerHTML = drawWheel();
+  // בורר כתיב כשיש שתי אפשרויות (B/C♭, F♯/G♭, C♯/D♭)
+  const keys = POS[pos];
+  if(keys.length>1){
+    $('alt').hidden = false;
+    $('alt').innerHTML = `<div class="seg" id="altSeg">${keys.map((kk,i)=>`<button type="button" data-a="${i}" class="${(alt[pos]||0)===i?'on':''}"><span class="mono">${majName(kk)}</span> מאג׳ור (${sigOf(kk).count} ${sigOf(kk).type==='♯'?'דיאזים':'במולים'})</button>`).join('')}</div>`;
+  } else $('alt').hidden = true;
+
+  const {k, notes, s, sc} = modeInfo();
+  const g = sigOf(k), rel = mode==='maj' ? minName(k) : majName(k);
+  const name = mode==='maj' ? majName(k) + ' מאג׳ור' : minName(k).slice(0,-1) + ' מינור טבעי';
+  $('title').innerHTML = `<span class="mono">${name.split(' ')[0]}</span> ${name.split(' ').slice(1).join(' ')}`;
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on', b.dataset.m===mode));
+  document.querySelectorAll('#ctype button').forEach(b=>b.classList.toggle('on', b.dataset.c===ctype));
+
+  $('sig').innerHTML = sigSvg(k);
+  const order = g.type==='♯' ? SHARP_ORDER : FLAT_ORDER;
+  $('sigtxt').innerHTML = g.count
+    ? `${g.count} ${g.type==='♯'?'דיאזים':'במולים'}: <span class="mono">${order.slice(0,g.count).map(L=>L+g.type).join(' ')}</span>`
+    : 'אין דיאזים או במולים: רק קלידים לבנים.';
+
+  $('scale').innerHTML = [0,1,2,3,4,5,6,7].map(i=>{ const n = sc(i); return `<div class="chip"><small>${i===7?8:i+1}</small><b>${n.name}</b></div>`; }).join('');
+  $('relnote').innerHTML = `${mode==='maj'?'המינור המקביל':'המאג׳ור המקביל'}: <span class="mono">${rel}</span> (אותם תווים, מתחילים מדרגה ${mode==='maj'?'6':'3'}).`;
+
+  const ch = chordsOf();
+  $('chords').innerHTML = ch.map(c=>`<button type="button" class="chip" data-d="${c.d}"><small>${c.rn}</small><b>${c.root}${(ctype==='tri'?c.q:c.q7).replace('b5','♭5')}</b></button>`).join('');
+  const cad = mode==='maj' ? [0,3,4,0] : [0,3,4,0];
+  $('playCad').innerHTML = mode==='maj' ? '▶ נגן <span class="mono">I–IV–V–I</span>' : '▶ נגן <span class="mono">i–iv–v–i</span>';
+  const list = ch.map(c=>sym(c.root, ctype==='tri'?c.q:c.q7));
+  $('toProg').href = 'progression.html#p=' + encodeURIComponent(list.join(','));
+
+  const up = POS[(pos+1)%12], dn = POS[(pos+11)%12];
+  const nm = kk => mode==='maj' ? majName(kk[0]) : minName(kk[0]);
+  const sgw = kk => { const x = sigOf(kk); return x.count ? `${x.count} ${x.type==='♯'?'דיאזים':'במולים'}` : 'בלי סימנים'; };
+  const nbLine = (kk, go) => `<a href="#" data-go="${go}"><span class="mono">${kk.map(x=>mode==='maj'?majName(x):minName(x)).join(' / ')}</span> · ${kk.map(sgw).join(' / ')}</a>`;
+  $('nb').innerHTML = `
+    <div><span>קווינטה למעלה (V, עם כיוון השעון)</span>${nbLine(up,(pos+1)%12)}</div>
+    <div><span>קווינטה למטה (IV, נגד כיוון השעון)</span>${nbLine(dn,(pos+11)%12)}</div>
+    <div><span>${mode==='maj'?'מינור מקביל':'מאג׳ור מקביל'}</span><span class="mono">${rel}</span></div>`;
+}
+
+// ================= אירועים =================
+function play(fn){ try{ Promise.resolve(fn()).catch(()=>{}); }catch(e){} }
+$('wheel').addEventListener('click', e=>{
+  const p = e.target.closest('path[data-pos]'); if(!p) return;
+  pos = +p.dataset.pos; mode = p.dataset.m; render();
+});
+$('alt').addEventListener('click', e=>{ const b = e.target.closest('button[data-a]'); if(!b) return; alt[pos] = +b.dataset.a; render(); });
+$('mode').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; mode = b.dataset.m; render(); });
+$('ctype').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; ctype = b.dataset.c; render(); });
+$('nb').addEventListener('click', e=>{ const a = e.target.closest('a[data-go]'); if(!a) return; e.preventDefault(); pos = +a.dataset.go; render(); });
+$('playScale').addEventListener('click', ()=>{
+  const {sc} = modeInfo(); const ps = [0,1,2,3,4,5,6,7].map(i=>sc(i).pitch);
+  play(()=>PianoAudio.sequence(ps.map(p=>({notes:[60+p]})), 0.5));
+});
+$('chords').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-d]'); if(!b) return;
+  const c = chordsOf()[+b.dataset.d]; play(()=>PianoAudio.chord(midiOf(c.pitches)));
+});
+$('playCad').addEventListener('click', ()=>{
+  const ch = chordsOf(); const seq = [0,3,4,0].map(d=>({notes: midiOf(ch[d].pitches), bass: midiOf([ch[d].pitches[0]])[0]-12}));
+  play(()=>PianoAudio.sequence(seq, 1.3));
+});
+render();
+</script>
+</body>
+</html>
