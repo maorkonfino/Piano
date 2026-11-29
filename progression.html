@@ -73,14 +73,16 @@ select{font:inherit;padding:6px 10px;border-radius:9px;border:1px solid var(--li
   <nav><a href="index.html">אקורדים</a><a href="progression.html" class="on">מעבר בין אקורדים</a></nav>
 
   <div class="panel">
-    <b>1. בחרו שורש</b> <span class="mute" id="hint"></span>
+    <b>1. בחרו שורש</b>
     <div class="row" style="margin-top:8px;align-items:flex-start">
       <div class="seg" id="spell"><button type="button" data-s="1" class="on">♯ דיאז</button><button type="button" data-s="-1">♭ במול</button></div>
       <div class="rootpick" id="rootpick"></div>
     </div>
+    <div id="step2" hidden>
     <b style="display:block;margin-top:14px">2. לחצו על האקורד כדי להוסיף אותו</b>
     <div class="qpick" id="qpick" style="margin-top:8px"></div>
     <div class="row" style="margin-top:10px"><label class="mute" for="bass">בס אחר (לא חובה):</label><select id="bass"></select></div>
+    </div>
   </div>
 
   <div class="panel">
@@ -337,7 +339,7 @@ function drawRoots(){
   for(let pc=0;pc<12;pc++){
     const b = document.createElement('button'); b.type='button'; b.textContent = nameOf(pc).replace('#','♯').replace(/(.)b$/,'$1♭');
     if(BLACK.has(pc)) b.classList.add('blk'); if(pc===rootPc) b.classList.add('on');
-    b.onclick = ()=>{ rootPc = pc; drawRoots(); drawQuals(); };
+    b.onclick = ()=>{ rootPc = pc; $('step2').hidden = false; drawRoots(); drawQuals(); };
     $('rootpick').appendChild(b);
   }
 }
