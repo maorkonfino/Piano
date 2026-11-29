@@ -83,7 +83,7 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
 <body class="staff-on">
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – אקורדים</h1>
-  <nav><a href="practice.html">תרגול קריאה</a><a href="index.html" class="on">אקורדים</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html">תרגול שמיעה</a><a href="intervals.html">אינטרוולים</a><a href="index.html" class="on">אקורדים</a><a href="progression.html">מעבר בין אקורדים</a></nav>
   <p class="sub">בחרו תו שורש וקבלו את כל האקורדים ממנו: נוסחה, תווים, מרווחים בעברית, והיפוכים עם דיאגרמת קלידים. לחיצה על ▶ משמיעה את האקורד.</p>
 
   <div class="panel">
@@ -219,19 +219,20 @@ function keyboardSvg(notes, start, end, rootPitchAbs){
 
 function staffSvg(notes){
   const STEP=5;
-  const y = li => 60 - li*STEP;               // y מאוחד לשתי החמשות (דו אמצעי = li 0)
+  const GAP = 18;                             // רווח בין שתי החמשות כדי שהמפתחות לא ייגעו
+  const y = li => 60 - li*STEP, yB = li => y(li) + GAP;               // y מאוחד לשתי החמשות (דו אמצעי = li 0)
   const ink = 'var(--ink)';
   const FONT = "'Noto Music','Apple Symbols','Segoe UI Symbol',serif";
   const treble = [...notes].sort((a,b)=>a.li-b.li);
   const bass = [{...treble[0], li:treble[0].li-7}];   // תו הבס בלבד, אוקטבה למטה (יד שמאל)
   let g = '';
-  const lines = (lo,hi)=>{ for(let k=lo;k<=hi;k+=2) g += `<line x1="22" x2="184" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`; };
-  lines(2,10); lines(-10,-2);
-  g += `<line x1="22" x2="22" y1="${y(10)}" y2="${y(-10)}" stroke="${ink}" stroke-width="1.5"/>`;
-  g += `<path d="M18 ${y(10)}C8 ${y(10)+8} 14 ${y(0)-6} 6 ${y(0)}C14 ${y(0)+6} 8 ${y(-10)-8} 18 ${y(-10)}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  const lines = (lo,hi,yf)=>{ for(let k=lo;k<=hi;k+=2) g += `<line x1="22" x2="184" y1="${yf(k)}" y2="${yf(k)}" stroke="${ink}" stroke-width="1"/>`; };
+  lines(2,10,y); lines(-10,-2,yB);
+  g += `<line x1="22" x2="22" y1="${y(10)}" y2="${yB(-10)}" stroke="${ink}" stroke-width="1.5"/>`;
+  g += `<path d="M18 ${y(10)}C8 ${y(10)+8} 14 ${y(0)+GAP/2-6} 6 ${y(0)+GAP/2}C14 ${y(0)+GAP/2+6} 8 ${yB(-10)-8} 18 ${yB(-10)}" fill="none" stroke="${ink}" stroke-width="2"/>`;
   g += `<text x="26" y="${y(2)+9}" font-size="62" fill="${ink}" font-family="${FONT}">\u{1D11E}</text>`;
-  g += `<text x="28" y="${y(-4)+19}" font-size="42" fill="${ink}" font-family="${FONT}">\u{1D122}</text>`;
-  const drawChord = (list, lo, hi, X)=>{
+  g += `<text x="28" y="${yB(-4)+19}" font-size="42" fill="${ink}" font-family="${FONT}">\u{1D122}</text>`;
+  const drawChord = (list, lo, hi, X, y)=>{
     const disp = new Map(); let prev=null;
     list.forEach(n=>{ disp.set(n, !!(prev && n.li-prev.li===1 && !disp.get(prev))); prev=n; });
     const XD = X+11, ledgers = new Set();
@@ -254,9 +255,9 @@ function staffSvg(notes){
       g += `<ellipse cx="${cx}" cy="${y(n.li)}" rx="6.5" ry="4.5" fill="none" stroke="${ink}" stroke-width="1.8" transform="rotate(-20 ${cx} ${y(n.li)})"/>`;
     });
   };
-  drawChord(treble, 2, 10, 122);
-  drawChord(bass, -10, -2, 122);
-  const top = Math.min(y(10)-14, y(treble[treble.length-1].li)-10), bot = Math.max(y(-10)+14, y(bass[0].li)+10);
+  drawChord(treble, 2, 10, 122, y);
+  drawChord(bass, -10, -2, 122, yB);
+  const top = Math.min(y(10)-14, y(treble[treble.length-1].li)-10), bot = Math.max(yB(-10)+14, yB(bass[0].li)+10);
   return `<svg viewBox="0 ${top} 190 ${bot-top}" xmlns="http://www.w3.org/2000/svg" role="img">${g}</svg>`;
 }
 

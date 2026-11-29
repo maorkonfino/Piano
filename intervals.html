@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת פסנתר – אינטרוולים</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--chip:#efece4;--white:#fdfdfb;--black:#222}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:26px;text-align:right}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:nowrap;direction:rtl;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;flex:none;padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+@media(max-width:480px){nav a{padding:6px 10px;font-size:14px}}
+nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sub{color:var(--mute);margin:0 0 14px}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:0 9px 9px 0}.seg button:last-child{border-radius:9px 0 0 9px}
+.seg button.on,.rootpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rootpick{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;flex:1;min-width:300px;max-width:520px;direction:ltr}
+.rootpick button{padding:0;height:46px;font-weight:700;font-size:16px}
+.rootpick button.blk{background:var(--black);color:#fff;border-color:var(--black)}
+.rootpick button.blk.on{background:var(--accent);border-color:var(--accent)}
+@media(max-width:560px){.rootpick button{font-size:12px;height:44px}}
+.lbl{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{margin:0}
+.card h2{margin:0;font-size:19px}
+.card .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card .meta{color:var(--mute);font-size:13px}
+.card .meta .mono{font-weight:700}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+.kb,.st{direction:ltr;margin:8px 0}
+.kb svg{width:100%;height:auto;display:block}
+.st svg{width:min(100%,260px);height:auto;display:block;margin:0 auto}
+.play{display:flex;gap:8px;flex-wrap:wrap}
+.play button{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎹 מחברת פסנתר – אינטרוולים</h1>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html">תרגול שמיעה</a><a href="intervals.html" class="on">אינטרוולים</a><a href="index.html">אקורדים</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <p class="sub">כל האינטרוולים מתו שורש שתבחרו: שם בעברית, מרחק בחצאי טונים, מקלדת וחמשה. לחיצה על ▶ משמיעה אותו.</p>
+
+  <div class="panel">
+    <b>בחרו תו שורש</b>
+    <div class="row" style="margin-top:8px;align-items:flex-start">
+      <div class="seg" id="spell"><button type="button" data-s="1" class="on">♯ דיאז</button><button type="button" data-s="-1">♭ במול</button></div>
+      <div class="rootpick" id="rootpick"></div>
+    </div>
+  </div>
+
+  <div class="grid" id="out"></div>
+</div>
+<script src="audio.js"></script>
+<script>
+// ================= תורת המוזיקה =================
+const LETTERS = ['C','D','E','F','G','A','B'];
+const NAT = [0,2,4,5,7,9,11];
+const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const SHARP = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const FLAT  = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const BLACK = new Set([1,3,6,8,10]);
+const WP = [0,2,4,5,7,9,11];
+const PC_LETTER = {0:[0,0],2:[1,0],4:[2,0],5:[3,0],7:[4,0],9:[5,0],11:[6,0]};
+const $ = id => document.getElementById(id);
+const pcOf = p => ((p%12)+12)%12;
+// [חצאי טונים, מספר האינטרוול, שם, דרגה בסולם]
+const INTERVALS = [
+  [0,  1, 'פריימה זכה', '1'],
+  [1,  2, 'סקונדה קטנה', '♭2'],
+  [2,  2, 'סקונדה גדולה', '2'],
+  [3,  3, 'טרצה קטנה', '♭3'],
+  [4,  3, 'טרצה גדולה', '3'],
+  [5,  4, 'קוורטה זכה', '4'],
+  [6,  4, 'טריטון (קוורטה מוגדלת)', '♯4'],
+  [7,  5, 'קווינטה זכה', '5'],
+  [8,  6, 'סקסטה קטנה', '♭6'],
+  [9,  6, 'סקסטה גדולה', '6'],
+  [10, 7, 'ספטימה קטנה', '♭7'],
+  [11, 7, 'ספטימה גדולה', '7'],
+  [12, 8, 'אוקטבה', '8']
+];
+function noteName(li, pitch){ const L = ((li%7)+7)%7; const natP = NAT[L] + 12*Math.floor(li/7); return LETTERS[L] + (ACC[pitch-natP] ?? '?'); }
+
+// ================= ציור =================
+const FONT = "'Noto Music','Apple Symbols','Segoe UI Symbol',serif";
+function staffSvg(notes){
+  const STEP = 5, X = 118, lo = 2, hi = 10;
+  const y = li => 60 - li*STEP, ink = 'var(--ink)';
+  let g = '';
+  for(let k=lo;k<=hi;k+=2) g += `<line x1="8" x2="228" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`;
+  g += `<text x="14" y="${y(2)+9}" font-size="62" fill="${ink}" font-family="${FONT}">\u{1D11E}</text>`;
+  const list = [...notes].sort((a,b)=>a.li-b.li);
+  const disp = new Map(); let prev = null;
+  list.forEach(n=>{ disp.set(n, !!(prev && n.li-prev.li===1 && !disp.get(prev))); prev = n; });
+  const XD = X + 11, ledgers = new Set();
+  list.forEach(n=>{ for(let k=lo-2;k>=n.li;k-=2) ledgers.add(k); for(let k=hi+2;k<=n.li;k+=2) ledgers.add(k); });
+  ledgers.forEach(k=>{ g += `<line x1="${X-14}" x2="${XD+14}" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`; });
+  const cols = [];
+  [...list].reverse().forEach(n=>{
+    const acc = n.name.slice(1); if(!acc) return;
+    let c = 0; while((cols[c]||[]).some(l=>Math.abs(l-n.li) < 4)) c++;
+    (cols[c] = cols[c]||[]).push(n.li);
+    const ax = X - 22 - c*13, ay = y(n.li);
+    if(acc==='\u{1D12A}') g += `<path d="M${ax-4} ${ay-4}L${ax+4} ${ay+4}M${ax+4} ${ay-4}L${ax-4} ${ay+4}" stroke="${ink}" stroke-width="2"/>`;
+    else g += `<text x="${ax}" y="${ay+6}" text-anchor="middle" font-size="22" fill="${ink}">${acc==='\u{1D12B}'?'♭♭':acc}</text>`;
+  });
+  list.forEach(n=>{ const cx = disp.get(n) ? XD : X; g += `<ellipse cx="${cx}" cy="${y(n.li)}" rx="6.5" ry="4.5" fill="none" stroke="${ink}" stroke-width="1.8" transform="rotate(-20 ${cx} ${y(n.li)})"/>`; });
+  const top = Math.min(y(hi)-14, y(list[list.length-1].li)-12), bot = Math.max(y(lo)+22, y(list[0].li)+12);
+  return `<svg viewBox="0 ${top} 240 ${bot-top}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="האינטרוול על החמשה">${g}</svg>`;
+}
+function kbSvg(items, start, end){
+  const W = 22, HW = 96, HB = 60;
+  const by = new Map(items.map(n=>[n.pitch, n]));
+  const whites = [], blacks = [], idx = {}; let wi = 0;
+  for(let p=start;p<=end;p++){ if(WP.includes(pcOf(p))){ idx[p]=wi; whites.push({p,x:wi*W}); wi++; } }
+  for(let p=start;p<=end;p++){ if(!WP.includes(pcOf(p)) && idx[p-1]!==undefined) blacks.push({p,x:idx[p-1]*W+W*0.66}); }
+  const fill = n => n.kind==='root' ? 'var(--accent)' : 'var(--tone)';
+  let s = `<svg viewBox="0 0 ${wi*W} ${HW+2}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+  whites.forEach(k=>{ const n = by.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W}" height="${HW}" rx="3" fill="${n?fill(n):'var(--white)'}" stroke="var(--mute)"/>`;
+    if(n) s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n.name}</text>`;
+    else if(pcOf(k.p)===0) s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="9" fill="var(--mute)">C${Math.floor(k.p/12)+4}</text>`; });
+  blacks.forEach(k=>{ const n = by.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W*0.62}" height="${HB}" rx="2" fill="${n?fill(n):'var(--black)'}" stroke="var(--black)"/>`;
+    if(n) s += `<text x="${k.x+W*0.31}" y="${HB-7}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${n.name}</text>`; });
+  return s + '</svg>';
+}
+
+// ================= בחירת שורש =================
+let rootPc = 0, spell = 1;
+const nameOf = pc => (spell===1 ? SHARP : FLAT)[pc];
+function rootSpelling(pc){
+  if(PC_LETTER[pc]) return {letter:PC_LETTER[pc][0], acc:0};
+  return spell===1 ? {letter:PC_LETTER[pc-1][0], acc:1} : {letter:PC_LETTER[pc+1][0], acc:-1};
+}
+function drawRoots(){
+  $('rootpick').innerHTML = '';
+  for(let pc=0;pc<12;pc++){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = nameOf(pc);
+    if(BLACK.has(pc)) b.classList.add('blk'); if(pc===rootPc) b.classList.add('on');
+    b.onclick = ()=>{ rootPc = pc; drawRoots(); render(); };
+    $('rootpick').appendChild(b);
+  }
+}
+$('spell').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  spell = +b.dataset.s; document.querySelectorAll('#spell button').forEach(x=>x.classList.toggle('on', x===b));
+  drawRoots(); render();
+});
+
+// ================= רינדור =================
+let current = [];
+function render(){
+  const r = rootSpelling(rootPc);
+  const rootPitch = NAT[r.letter] + r.acc;
+  const rootLi = r.letter;
+  current = [];
+  $('out').innerHTML = INTERVALS.map(([semis, num, he, deg], i)=>{
+    const li = rootLi + num - 1, pitch = rootPitch + semis;
+    const a = {li:rootLi, pitch:rootPitch, name:noteName(rootLi, rootPitch), kind:'root'};
+    const b = {li, pitch, name:noteName(li, pitch), kind:'tone'};
+    current.push([60+rootPitch, 60+pitch]);
+    const same = semis === 0;
+    const items = same ? [a] : [a, b];
+    const start = rootPitch < 0 ? -12 : 0;
+    return `<div class="card"><div class="head"><h2>${he}</h2><span class="meta"><span class="mono">1 → ${deg}</span> · ${semis} ${semis===1?'חצי טון':'חצאי טונים'}</span></div>
+      <div class="meta"><span class="mono">${a.name} → ${b.name}</span></div>
+      <div class="kb">${kbSvg(items, start, start+23)}</div>
+      <div class="st">${staffSvg(same ? [a] : [a, b])}</div>
+      <div class="play"><button type="button" data-p="${i}" data-m="seq">▶ אחד אחרי השני</button><button type="button" data-p="${i}" data-m="tog">▶ ביחד</button></div></div>`;
+  }).join('');
+}
+$('out').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-p]'); if(!b) return;
+  const [lo, hi] = current[+b.dataset.p];
+  try{
+    Promise.resolve(b.dataset.m==='seq'
+      ? PianoAudio.sequence([{notes:[lo]},{notes:[hi]}], 0.9)
+      : PianoAudio.chord(lo===hi ? [lo] : [lo, hi])).catch(()=>{});
+  }catch(err){}
+});
+drawRoots(); render();
+</script>
+</body>
+</html>
