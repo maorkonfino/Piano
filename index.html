@@ -41,6 +41,10 @@ details.chord[open]>summary::before{transform:rotate(90deg)}
 .inv h4 .slash{direction:ltr;font-weight:700;color:var(--accent)}
 .inv h4 .fb{color:var(--mute);font-size:12px;font-weight:400}
 .kb{direction:ltr;margin:8px 0}
+.staff{display:none;direction:ltr;margin:4px 0 8px}
+.staff svg{width:190px;max-width:100%;height:auto;display:block}
+body.staff-on .staff{display:block}
+.stcap{direction:rtl;text-align:left;font-size:11px;color:var(--mute);margin-top:2px}
 .kb svg{width:100%;height:auto;display:block}
 .chain{display:flex;direction:ltr;align-items:flex-start;gap:0;flex-wrap:wrap;row-gap:10px;margin:6px 0 2px}
 .node{display:flex;flex-direction:column;align-items:center}
@@ -71,7 +75,7 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
 .empty{padding:30px;text-align:center;color:var(--mute)}
 </style>
 </head>
-<body>
+<body class="staff-on">
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – אקורדים</h1>
   <p class="sub">בחרו תו שורש וקבלו את כל האקורדים ממנו: נוסחה, תווים, מרווחים בעברית, והיפוכים עם דיאגרמת קלידים. לחיצה על ▶ משמיעה את האקורד.</p>
@@ -80,6 +84,7 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
     <div class="row" style="align-items:flex-start">
       <div style="flex:1;min-width:300px"><div class="row" style="margin-bottom:6px"><span class="lbl">בחרו תו שורש:</span><div class="seg" id="spell"><button data-s="1" class="on">♯ דיאז</button><button data-s="-1">♭ במול</button></div></div><div class="rootpick" id="rootpick"></div></div>
       <span class="spacer"></span>
+      <button id="staffBtn" class="on" title="מציג כל אקורד גם בכתב תווים על חמשה כפולה">🎼 חמשה</button>
       <button id="practice" title="מטשטש את התשובות – לחצו על כרטיס כדי לחשוף">🎯 מצב תרגול</button>
       <button id="toggleAll">קפל/פרוס הכול</button>
     </div>
@@ -205,6 +210,49 @@ function keyboardSvg(notes, start, end, rootPitchAbs){
   return s + '</svg>';
 }
 
+function staffSvg(notes){
+  const STEP=5;
+  const y = li => 60 - li*STEP;               // y מאוחד לשתי החמשות (דו אמצעי = li 0)
+  const ink = 'var(--ink)';
+  const FONT = "'Noto Music','Apple Symbols','Segoe UI Symbol',serif";
+  const treble = [...notes].sort((a,b)=>a.li-b.li);
+  const bass = [{...treble[0], li:treble[0].li-7}];   // תו הבס בלבד, אוקטבה למטה (יד שמאל)
+  let g = '';
+  const lines = (lo,hi)=>{ for(let k=lo;k<=hi;k+=2) g += `<line x1="22" x2="150" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`; };
+  lines(2,10); lines(-10,-2);
+  g += `<line x1="22" x2="22" y1="${y(10)}" y2="${y(-10)}" stroke="${ink}" stroke-width="1.5"/>`;
+  g += `<path d="M18 ${y(10)}C8 ${y(10)+8} 14 ${y(0)-6} 6 ${y(0)}C14 ${y(0)+6} 8 ${y(-10)-8} 18 ${y(-10)}" fill="none" stroke="${ink}" stroke-width="2"/>`;
+  g += `<text x="26" y="${y(2)+9}" font-size="62" fill="${ink}" font-family="${FONT}">\u{1D11E}</text>`;
+  g += `<text x="28" y="${y(-4)+19}" font-size="42" fill="${ink}" font-family="${FONT}">\u{1D122}</text>`;
+  const drawChord = (list, lo, hi, X)=>{
+    const disp = new Map(); let prev=null;
+    list.forEach(n=>{ disp.set(n, !!(prev && n.li-prev.li===1 && !disp.get(prev))); prev=n; });
+    const XD = X+11, ledgers = new Set();
+    list.forEach(n=>{
+      for(let k=lo-2; k>=n.li; k-=2) ledgers.add(k);
+      for(let k=hi+2; k<=n.li; k+=2) ledgers.add(k);
+    });
+    ledgers.forEach(k=>{ g += `<line x1="${X-13}" x2="${XD+13}" y1="${y(k)}" y2="${y(k)}" stroke="${ink}" stroke-width="1"/>`; });
+    const cols = [];
+    [...list].reverse().forEach(n=>{
+      const acc = n.name.slice(1); if(!acc) return;
+      let c = 0; while(cols[c] !== undefined && Math.abs(cols[c]-n.li) < 6) c++;
+      cols[c] = n.li;
+      const ax = X - 22 - c*13, ay = y(n.li);
+      if(acc==='\u{1D12A}') g += `<path d="M${ax-4} ${ay-4}L${ax+4} ${ay+4}M${ax+4} ${ay-4}L${ax-4} ${ay+4}" stroke="${ink}" stroke-width="2"/>`;
+      else g += `<text x="${ax}" y="${ay+6}" text-anchor="middle" font-size="22" fill="${ink}">${acc==='\u{1D12B}'?'♭♭':acc}</text>`;
+    });
+    list.forEach(n=>{
+      const cx = disp.get(n) ? XD : X;
+      g += `<ellipse cx="${cx}" cy="${y(n.li)}" rx="6.5" ry="4.5" fill="none" stroke="${ink}" stroke-width="1.8" transform="rotate(-20 ${cx} ${y(n.li)})"/>`;
+    });
+  };
+  drawChord(treble, 2, 10, 90);
+  drawChord(bass, -10, -2, 90);
+  const top = Math.min(y(10)-14, y(treble[treble.length-1].li)-10), bot = Math.max(y(-10)+14, y(bass[0].li)+10);
+  return `<svg viewBox="0 ${top} 156 ${bot-top}" xmlns="http://www.w3.org/2000/svg" role="img">${g}</svg>`;
+}
+
 function chainHtml(notes, rootPitchAbs){
   let h = '<div class="chain">';
   notes.forEach((n,i)=>{
@@ -273,6 +321,7 @@ function render(){
       const fig = c.fig && FIG[c.fig][i] ? `<span class="fb">ספרור: ${FIG[c.fig][i]}</span>` : '';
       html += `<div class="inv"><h4>${INV_NAMES[i]} <span class="slash">${esc(slash)}</span>${fig}</h4>
         <div class="secret"><div class="kb">${keyboardSvg(notes,start,end,notes.find(n=>n.tok==='1').pitch)}</div>
+        <div class="staff">${staffSvg(notes)}<div class="stcap">למעלה: האקורד · למטה: תו הבס (אוקטבה למטה)</div></div>
         ${chainHtml(notes, rootPitch)}</div>
         <div class="play"><button data-p="${notes.map(n=>n.pitch).join(',')}" data-a="0">▶ אקורד</button><button data-p="${notes.map(n=>n.pitch).join(',')}" data-a="1">▶ ארפג׳</button></div></div>`;
     });
@@ -316,6 +365,7 @@ const catsEl = document.getElementById('cats');
 [['all','הכול'],...Object.entries(CATS)].forEach(([k,t])=>{ const b=document.createElement('button'); b.textContent=t; b.dataset.k=k; if(k==='all') b.classList.add('on');
   b.onclick=()=>{ filter=k; catsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); render(); }; catsEl.appendChild(b); });
 document.getElementById('practice').onclick = e=>{ practice=!practice; document.body.classList.toggle('practice',practice); e.target.classList.toggle('on',practice); document.querySelectorAll('.card-open').forEach(c=>c.classList.remove('shown')); };
+document.getElementById('staffBtn').onclick = e=>{ document.body.classList.toggle('staff-on'); e.target.classList.toggle('on'); };
 document.getElementById('toggleAll').onclick = ()=>{ const ds=[...document.querySelectorAll('details.chord')]; const open=ds.some(d=>d.open); ds.forEach(d=>d.open=!open); };
 document.getElementById('out').addEventListener('click', e=>{
   const b = e.target.closest('button[data-p]');
