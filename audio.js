@@ -69,6 +69,7 @@
     }
   }
   window.PianoAudio = {
+    preload(){ return loadPiano(); },   // טעינה מראש של הדגימות (בלי להשמיע כלום)
     // אקורד אחד: midis מהנמוך לגבוה. arp=true מנגן תו אחרי תו
     chord(midis, opts){
       const arp = opts && opts.arp, n = midis.length;
