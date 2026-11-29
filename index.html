@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 h1{margin:0 0 4px;font-size:26px;text-align:right}
-nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:nowrap;direction:rtl;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:nowrap;direction:rtl;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24px);mask-image:linear-gradient(to right,transparent 0,#000 24px)}nav::-webkit-scrollbar{display:none}
 nav a{white-space:nowrap;flex:none;padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
 @media(max-width:480px){nav a{padding:6px 10px;font-size:14px}}
 nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -47,7 +47,7 @@ details.chord[open]>summary::before{transform:rotate(90deg)}
 .inv h4 .fb{color:var(--mute);font-size:12px;font-weight:400}
 .kb{direction:ltr;margin:8px 0}
 .staff{display:none;direction:ltr;margin:4px 0 8px}
-.staff svg{width:190px;max-width:100%;height:auto;display:block}
+.staff svg{width:min(100%,300px);height:auto;display:block}
 body.staff-on .staff{display:block}
 .stcap{direction:rtl;text-align:left;font-size:11px;color:var(--mute);margin-top:2px}
 .kb svg{width:100%;height:auto;display:block}
@@ -217,6 +217,8 @@ function keyboardSvg(notes, start, end, rootPitchAbs){
   return s + '</svg>';
 }
 
+const clefG = (x,y) => `<g transform="translate(${x},${y})" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 28C-5 33 2 33 2 27L3 -30C3 -42 9 -46 12 -40C15 -33 6 -24 -4 -16C-14 -7 -9 10 4 10C14 10 17 -2 9 -7C3 -10 -4 -4 -1 3"/></g>`;   // מפתח סול, מצויר ידנית כדי שייראה אותו דבר בכל מכשיר
+const clefF = (x,y) => `<g transform="translate(${x},${y})" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"><path fill="none" d="M-3 0C1 -10 15 -8 14 5C13 15 4 23 -9 29"/><circle cx="-3" cy="0" r="3.2" fill="var(--ink)" stroke="none"/><circle cx="19" cy="-5" r="1.8" fill="var(--ink)" stroke="none"/><circle cx="19" cy="5" r="1.8" fill="var(--ink)" stroke="none"/></g>`;   // מפתח פה
 function staffSvg(notes){
   const STEP=5;
   const GAP = 18;                             // רווח בין שתי החמשות כדי שהמפתחות לא ייגעו
@@ -230,8 +232,8 @@ function staffSvg(notes){
   lines(2,10,y); lines(-10,-2,yB);
   g += `<line x1="22" x2="22" y1="${y(10)}" y2="${yB(-10)}" stroke="${ink}" stroke-width="1.5"/>`;
   g += `<path d="M18 ${y(10)}C8 ${y(10)+8} 14 ${y(0)+GAP/2-6} 6 ${y(0)+GAP/2}C14 ${y(0)+GAP/2+6} 8 ${yB(-10)-8} 18 ${yB(-10)}" fill="none" stroke="${ink}" stroke-width="2"/>`;
-  g += `<text x="26" y="${y(2)+9}" font-size="62" fill="${ink}" font-family="${FONT}">\u{1D11E}</text>`;
-  g += `<text x="28" y="${yB(-4)+19}" font-size="42" fill="${ink}" font-family="${FONT}">\u{1D122}</text>`;
+  g += clefG(40, y(4));
+  g += clefF(38, yB(-4));
   const drawChord = (list, lo, hi, X, y)=>{
     const disp = new Map(); let prev=null;
     list.forEach(n=>{ disp.set(n, !!(prev && n.li-prev.li===1 && !disp.get(prev))); prev=n; });
@@ -257,7 +259,7 @@ function staffSvg(notes){
   };
   drawChord(treble, 2, 10, 122, y);
   drawChord(bass, -10, -2, 122, yB);
-  const top = Math.min(y(10)-14, y(treble[treble.length-1].li)-10), bot = Math.max(yB(-10)+14, yB(bass[0].li)+10);
+  const top = Math.min(y(4)-52, y(treble[treble.length-1].li)-10), bot = Math.max(yB(-10)+14, yB(bass[0].li)+10);
   return `<svg viewBox="0 ${top} 190 ${bot-top}" xmlns="http://www.w3.org/2000/svg" role="img">${g}</svg>`;
 }
 

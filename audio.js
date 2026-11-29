@@ -86,6 +86,9 @@
     }
   };
   document.addEventListener('DOMContentLoaded', ()=>{
+    // בטלפון התפריט נגלל: מוודאים שהלשונית הנוכחית נראית
+    const showTab = ()=>{ try{ const on = document.querySelector('nav a.on'); if(on) on.scrollIntoView({inline:'center', block:'nearest'}); }catch(e){} };
+    showTab(); window.addEventListener('load', showTab);
     const w = document.querySelector('.wrap'); if(!w) return;
     const d = document.createElement('div');
     d.style.cssText = 'margin-top:28px;font-size:11px;color:var(--mute);direction:ltr';
