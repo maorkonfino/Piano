@@ -8,6 +8,7 @@
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--chip:#efece4;--white:#fdfdfb;--black:#222;--ok:#2e8b57;--okbg:#e3f4ea;--bad:#b3261e;--badbg:#fbe5e3}
 @media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10;--ok:#5fd09a;--okbg:#17352a;--bad:#ff8a80;--badbg:#3b1f1d}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
 .wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
 h1{margin:0 0 4px;font-size:26px;text-align:right}
@@ -55,15 +56,17 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;fo
   </div>
 
   <div class="card q">
-    <div class="big">🎧</div>
-    <div class="prompt" id="prompt"></div>
-    <button type="button" class="primary" id="startBtn" hidden>▶ התחל</button>
-    <div class="row" style="justify-content:center" id="hearRow"></div>
-    <div class="fb hint" id="fb"></div>
-    <div class="reveal" id="reveal"></div>
+    <button type="button" class="primary" id="startBtn">▶ התחל</button>
+    <div id="qbody" class="q" style="padding:0;width:100%" hidden>
+      <div class="big">🎧</div>
+      <div class="prompt" id="prompt"></div>
+      <div class="row" style="justify-content:center" id="hearRow"></div>
+      <div class="fb" id="fb"></div>
+      <div class="reveal" id="reveal"></div>
+    </div>
   </div>
-  <div class="answers" id="answers"></div>
-  <div class="score" id="score" style="margin-top:12px"></div>
+  <div class="answers" id="answers" hidden></div>
+  <div class="score" id="score" style="margin-top:12px" hidden></div>
 </div>
 <script src="audio.js"></script>
 <script>
@@ -173,7 +176,8 @@ function renderHear(){
   if($('hearRef')) $('hearRef').onclick = ()=>play(()=>PianoAudio.chord([60]));
   if($('hearTog')) $('hearTog').onclick = ()=>play(()=>PianoAudio.chord(q.seq.map(x=>x[0]).sort((a,b)=>a-b)));
 }
-function markStarted(){ started = true; $('startBtn').hidden = true; }
+function applyStarted(){ $('startBtn').hidden = started; $('qbody').hidden = !started; $('answers').hidden = !started; $('score').hidden = !started; }
+function markStarted(){ started = true; applyStarted(); }
 function play(fn){ try{ PianoAudio.unlock(); }catch(e){} markStarted(); try{ Promise.resolve(fn()).catch(()=>{}); }catch(e){} }
 function hearNow(){ if(!q) return; play(()=> PianoAudio.sequence(q.seq.map(n=>({notes:n})), 1.0)); }
 function renderAnswers(){
@@ -187,7 +191,7 @@ function next(){
   q = S.mode==='notes' ? noteQuestion() : intervalQuestion();
   answered = false; firstTry = true;
   $('prompt').textContent = q.kind==='note' ? 'איזה תו שמעתם?' : 'איזה אינטרוול שמעתם? (שני תווים, אחד אחרי השני)';
-  $('fb').className = 'fb'; $('fb').textContent = ''; $('startBtn').hidden = started;
+  $('fb').className = 'fb'; $('fb').textContent = ''; applyStarted();
   $('reveal').innerHTML = '';
   renderHear(); renderAnswers(); renderScore();
   if(S.auto && started) hearNow();
