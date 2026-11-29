@@ -262,6 +262,9 @@ function explain(prev, next, mapRes, bassFrom, bassTo, bassMove, basicCost, sugC
   dropped.forEach(i=>items.push(`אצבע ${fa[i]} משתחררת מ-<span class="mono">${prev.notes[i].name}</span> (לאקורד הבא אין תו כזה).`));
   added.forEach(j=>items.push(`אצבע ${fb[j]} מצטרפת על <span class="mono">${next.notes[j].name}</span>.`));
   const bm = bassMove;
+  if(!move.length && !added.length && !dropped.length && bm.d === 0){
+    return {items:['<b>אין שינוי:</b> זה אותו אקורד בדיוק. כל האצבעות ביד ימין ובשמאל נשארות במקום, אפשר לנגן שוב או להחזיק.'], tip:'אותו אקורד פעמיים, אין מה להזיז.', total:0};
+  }
   if(bm.d === 0) items.push(`<b>יד שמאל:</b> נשארת על <span class="mono">${bassFrom}</span>.`);
   else items.push(`<b>יד שמאל:</b> <span class="mono">${bassFrom} ← ${bassTo}</span>, ${bm.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(bm.d))}${bm.wrapped?' (אפשר להחליף אוקטבה כדי להישאר במקום נוח)':''}.`);
   const total = move.reduce((s,m)=>s+Math.abs(m.d),0);
