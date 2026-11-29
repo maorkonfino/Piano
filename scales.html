@@ -250,7 +250,7 @@ let root = {letter:0, acc:0}, filter = 'all', hand = 'R', spell = 1;
 const stepSym = d => d===1 ? 'ח' : (d===2 ? 'ט' : (d===3 ? 'ט½' : d+'ח'));
 function play(midis, desc){
   const seq = (desc ? [...midis].reverse() : midis).map(m=>({notes:[m]}));
-  try{ PianoAudio.unlock(); Promise.resolve(PianoAudio.sequence(seq, 0.3)).catch(()=>{}); }catch(e){}
+  try{ PianoAudio.unlock(); Promise.resolve(PianoAudio.sequence(seq, 0.6)).catch(()=>{}); }catch(e){}
 }
 function render(){
   const out = document.getElementById('out');
