@@ -44,7 +44,6 @@ details.chord[open]>summary::before{transform:rotate(90deg)}
 .inv{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
 .inv h4{margin:0 0 2px;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .inv h4 .slash{direction:ltr;font-weight:700;color:var(--accent)}
-.inv h4 .fb{color:var(--mute);font-size:12px;font-weight:400}
 .kb{direction:ltr;margin:8px 0}
 .staff{display:none;direction:ltr;margin:4px 0 8px}
 .staff svg{width:min(100%,300px);height:auto;display:block}
@@ -111,20 +110,19 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
 // ============================================================
 const CATS = {triad:'טריאדות', seventh:'ספטאקורדים'};
 const CHORDS = [
-  {sym:'',      alt:['maj', 'M', 'Δ'], he:'מאג׳ור',                 cat:'triad',   f:['1','3','5'], fig:'triad'},
-  {sym:'m',     alt:['min', '-', '−'], he:'מינור',                 cat:'triad',   f:['1','b3','5'], fig:'triad'},
-  {sym:'dim',   alt:['°', 'm♭5'], he:'מוקטן',                 cat:'triad',   f:['1','b3','b5'], fig:'triad'},
-  {sym:'aug',   alt:['+', '#5', '(♯5)'], he:'מוגדל',                 cat:'triad',   f:['1','3','#5'], fig:'triad'},
-  {sym:'maj7',  alt:['M7', 'Δ7', 'Δ', 'maj'], he:'מאג׳ור 7',          cat:'seventh', f:['1','3','5','7'], fig:'seventh'},
-  {sym:'7',     alt:['dom7'], he:'דומיננטה 7',       cat:'seventh', f:['1','3','5','b7'], fig:'seventh'},
-  {sym:'m7',    alt:['min7', '-7', '−7'], he:'מינור 7',          cat:'seventh', f:['1','b3','5','b7'], fig:'seventh'},
-  {sym:'m7b5',  alt:['ø', 'ø7', 'min7♭5', 'm7(♭5)'], he:'מינור 7 במול 5 (חצי מוקטן)',             cat:'seventh', f:['1','b3','b5','b7'], fig:'seventh'},
-  {sym:'dim7',  alt:['°7'], he:'מוקטן 7',          cat:'seventh', f:['1','b3','b5','bb7'], fig:'seventh'},
-  {sym:'mMaj7', alt:['m(maj7)', 'mM7', 'min(maj7)', '−Δ7', 'mΔ7'], he:'מינור מאג׳ור 7', cat:'seventh', f:['1','b3','5','7'], fig:'seventh'},
+  {sym:'',      alt:['maj', 'M', 'Δ'], he:'מאג׳ור',                 cat:'triad',   f:['1','3','5']},
+  {sym:'m',     alt:['min', '-', '−'], he:'מינור',                 cat:'triad',   f:['1','b3','5']},
+  {sym:'dim',   alt:['°', 'm♭5'], he:'מוקטן',                 cat:'triad',   f:['1','b3','b5']},
+  {sym:'aug',   alt:['+', '#5', '(♯5)'], he:'מוגדל',                 cat:'triad',   f:['1','3','#5']},
+  {sym:'maj7',  alt:['M7', 'Δ7', 'Δ', 'maj'], he:'מאג׳ור 7',          cat:'seventh', f:['1','3','5','7']},
+  {sym:'7',     alt:['dom7'], he:'דומיננטה 7',       cat:'seventh', f:['1','3','5','b7']},
+  {sym:'m7',    alt:['min7', '-7', '−7'], he:'מינור 7',          cat:'seventh', f:['1','b3','5','b7']},
+  {sym:'m7b5',  alt:['ø', 'ø7', 'min7♭5', 'm7(♭5)'], he:'מינור 7 במול 5 (חצי מוקטן)',             cat:'seventh', f:['1','b3','b5','b7']},
+  {sym:'dim7',  alt:['°7'], he:'מוקטן 7',          cat:'seventh', f:['1','b3','b5','bb7']},
+  {sym:'mMaj7', alt:['m(maj7)', 'mM7', 'min(maj7)', '−Δ7', 'mΔ7'], he:'מינור מאג׳ור 7', cat:'seventh', f:['1','b3','5','7']},
   // עוד אקורדים לעתיד (להוסיף כשלומדים): 6, m6, 9, maj9, m9, sus2, sus4, 7sus4, add9 ...
-  // למשל: {sym:'sus4', he:'סוס 4', cat:'sus', f:['1','4','5'], fig:'triad'}  (ולהוסיף cat:'sus' ל-CATS)
+  // למשל: {sym:'sus4', he:'סוס 4', cat:'sus', f:['1','4','5']}  (ולהוסיף cat:'sus' ל-CATS)
 ];
-const FIG = {triad:['5/3','6/3','6/4'], seventh:['7','6/5','4/3','4/2']};
 const INV_NAMES = ['מצב יסוד','היפוך ראשון','היפוך שני','היפוך שלישי','היפוך רביעי'];
 
 // ---------------- תורת המוזיקה ----------------
@@ -313,8 +311,7 @@ function render(){
     invs.forEach((notes,i)=>{
       const bass = notes[0].name;
       const slash = i===0 ? rn+c.sym : `${rn}${c.sym}/${bass}`;
-      const fig = c.fig && FIG[c.fig][i] ? `<span class="fb">ספרור: ${FIG[c.fig][i]}</span>` : '';
-      html += `<div class="inv"><h4>${INV_NAMES[i]} <span class="slash">${esc(slash)}</span>${fig}</h4>
+      html += `<div class="inv"><h4>${INV_NAMES[i]} <span class="slash">${esc(slash)}</span></h4>
         <div class="secret"><div class="kb">${keyboardSvg(notes,start,end,notes.find(n=>n.tok==='1').pitch)}</div>
         <div class="staff">${staffSvg(notes)}<div class="stcap">למעלה: האקורד · למטה: תו הבס (אוקטבה למטה)</div></div>
         ${chainHtml(notes, rootPitch)}</div>
