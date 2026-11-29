@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,18 +11,19 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
 .wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
 h1{margin:0 0 4px;font-size:26px}
-nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;direction:ltr;justify-content:flex-end}
 nav a{padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
 nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .panel,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
 button:hover:not(:disabled){border-color:var(--accent)}
-.seg{display:flex;direction:ltr}.seg button{border-radius:0}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:0 9px 9px 0}.seg button:last-child{border-radius:9px 0 0 9px}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mode button{font-size:17px;padding:8px 22px}
 .lbl{font-size:13px;color:var(--mute)}
 .he{direction:rtl}
+h1{text-align:right}
 .q{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px}
 .q .diagram{direction:ltr;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
 .q svg{max-width:100%;height:auto;display:block}
