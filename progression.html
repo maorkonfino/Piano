@@ -43,6 +43,8 @@ select{font:inherit;padding:6px 10px;border-radius:9px;border:1px solid var(--li
 .optnote{color:var(--opt);font-weight:600}
 .bpm{display:flex;direction:ltr}.bpm button{border-radius:0;padding:4px 12px}.bpm button:first-child{border-radius:9px 0 0 9px}.bpm button:last-child{border-radius:0 9px 9px 0}
 .bpm input{width:72px;text-align:center;font:inherit;font-size:16px;padding:4px;border:1px solid var(--line);border-left:0;border-right:0;background:var(--bg);color:var(--ink)}
+.grp{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.acts button{flex:1;white-space:nowrap}
 .emptyp{color:var(--mute);font-size:14px}
 .err{color:var(--err)}
 .ex{font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:3px 10px}
@@ -73,7 +75,7 @@ select{font:inherit;padding:6px 10px;border-radius:9px;border:1px solid var(--li
 <body>
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – מעבר בין אקורדים</h1>
-  <nav><a href="index.html">אקורדים</a><a href="practice.html">תרגול קריאה</a><a href="progression.html" class="on">מעבר בין אקורדים</a></nav>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="index.html">אקורדים</a><a href="progression.html" class="on">מעבר בין אקורדים</a></nav>
 
   <div class="panel">
     <b>1. בחרו שורש</b>
@@ -89,14 +91,15 @@ select{font:inherit;padding:6px 10px;border-radius:9px;border:1px solid var(--li
   </div>
 
   <div class="panel">
-    <div class="row"><b>מהלך האקורדים שלי</b><span style="flex:1"></span>
+    <b>מהלך האקורדים שלי</b>
+    <div class="row acts" style="margin-top:8px">
       <button type="button" id="undo">↶ בטל אחרון</button><button type="button" id="clear">נקה הכול</button><button type="button" class="primary" id="playAll">▶ נגן הכול</button></div>
     <div class="chips" id="chips"></div>
-    <div class="row" style="margin-top:10px">
-      <label class="mute" for="bpm">קצב (BPM):</label>
-      <div class="bpm"><button type="button" id="bpmDown" aria-label="האט">−</button><input type="number" id="bpm" value="60" min="30" max="200" step="1"><button type="button" id="bpmUp" aria-label="האץ">+</button></div>
-      <label class="mute" for="beats">פעימות לכל אקורד:</label>
-      <select id="beats"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option></select>
+    <div class="row" style="margin-top:10px;align-items:flex-start;gap:10px 24px">
+      <div class="grp"><label class="mute" for="bpm">קצב (BPM):</label>
+      <div class="bpm"><button type="button" id="bpmDown" aria-label="האט">−</button><input type="number" id="bpm" value="60" min="30" max="200" step="1"><button type="button" id="bpmUp" aria-label="האץ">+</button></div></div>
+      <div class="grp"><label class="mute" for="beats">פעימות לכל אקורד:</label>
+      <select id="beats"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option></select></div>
     </div>
   </div>
 
