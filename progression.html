@@ -95,7 +95,7 @@ select{font:inherit;padding:6px 10px;border-radius:9px;border:1px solid var(--li
       <label class="mute" for="bpm">קצב (BPM):</label>
       <div class="bpm"><button type="button" id="bpmDown" aria-label="האט">−</button><input type="number" id="bpm" value="60" min="30" max="200" step="1"><button type="button" id="bpmUp" aria-label="האץ">+</button></div>
       <label class="mute" for="beats">פעימות לכל אקורד:</label>
-      <select id="beats"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select>
+      <select id="beats"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option></select>
     </div>
   </div>
 
@@ -320,7 +320,7 @@ function render(){
 // ================= אודיו =================
 function playAll(list){
   if(!list) return;
-  const bpm = Math.min(240, Math.max(30, +$('bpm').value || 60)), beats = +$('beats').value || 2;
+  const bpm = Math.min(240, Math.max(30, +$('bpm').value || 60)), beats = +$('beats').value || 4;
   PianoAudio.sequence(list.map(v=>({notes:v.rh.map(p=>60+p), bass:60+v.bass})), (60/bpm)*beats);
 }
 
