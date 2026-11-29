@@ -294,7 +294,7 @@ function render(){
     const start = Math.floor(Math.min(...allP)/12)*12;
     const end = Math.ceil((Math.max(...allP)+1)/12)*12 - 1;
     const formula = c.f.map(fmtDeg).join('-');
-    html += `<details class="chord card-open" open data-ci="${ci}" data-sym="${esc(c.sym)}">
+    html += `<details class="chord card-open"${ci===0?' open':''} data-ci="${ci}" data-sym="${esc(c.sym)}">
       <summary><span class="cname">${esc(rn+c.sym)}</span><span class="cheb">${c.he}</span>
       <span class="alts secret">${[c.sym||'(ללא סיומת)',...c.alt].map((x,i)=>`<span class="alt">${esc(rn+(i===0&&!c.sym?'':x))}</span>`).join('')}</span>
       <span class="formula secret">${formula}</span></summary><div class="body">`;
@@ -376,7 +376,7 @@ function applyHash(){
   if(m[2]){ spell = m[2]==='b' ? -1 : 1; document.querySelectorAll('#spell button').forEach(x=>x.classList.toggle('on', +x.dataset.s===spell)); }
   setRoot({letter:LETTERS.indexOf(m[1]), acc: m[2]==='#'?1:(m[2]==='b'?-1:0)});
   const el = document.querySelector(`details.chord[data-sym="${m[3]}"]`);
-  if(el){ el.open = true; el.classList.add('flash'); el.scrollIntoView({block:'start'}); setTimeout(()=>el.classList.remove('flash'), 2500); }
+  if(el){ document.querySelectorAll('details.chord').forEach(d=>{ d.open = false; }); el.open = true; el.classList.add('flash'); el.scrollIntoView({block:'start'}); setTimeout(()=>el.classList.remove('flash'), 2500); }
   return true;
 }
 window.addEventListener('hashchange', applyHash);
