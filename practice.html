@@ -22,6 +22,8 @@ button:hover:not(:disabled){border-color:var(--accent)}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mode button{font-size:17px;padding:8px 22px}
 .lbl{font-size:13px;color:var(--mute)}
+.grp{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#opts{align-items:flex-start}
 .he{direction:rtl}
 h1{text-align:right}
 .q{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 16px}
@@ -140,13 +142,14 @@ const $ = id => document.getElementById(id);
 function segHtml(id, items, cur){ return `<div class="seg" id="${id}">${items.map(([v,t])=>`<button type="button" data-v="${v}" class="${v===cur?'on':''}">${t}</button>`).join('')}</div>`; }
 const LEVELS = [['easy','קל'],['medium','בינוני'],['hard','קשה']];
 function drawOpts(){
-  const lvl = `<span class="lbl">רמה:</span>${segHtml('lvlSeg', LEVELS, S.level)}`;
+  const grp = (t, h) => `<div class="grp"><span class="lbl">${t}</span>${h}</div>`;
+  const lvl = grp('רמה', segHtml('lvlSeg', LEVELS, S.level));
   const auto = `<label class="lbl"><input type="checkbox" id="autoChk" ${S.auto?'checked':''}> נגן אוטומטית בכל שאלה</label>`;
   if(S.mode === 'notes'){
-    $('opts').innerHTML = `${lvl}<span class="lbl">מפתח:</span>${segHtml('clefSeg',[['treble','סול'],['bass','פה'],['both','שניהם']],S.clef)}${auto}`;
+    $('opts').innerHTML = `${lvl}${grp('מפתח', segHtml('clefSeg',[['treble','סול'],['bass','פה'],['both','שניהם']],S.clef))}${auto}`;
     $('clefSeg').onclick = e=>{ const b=e.target.closest('button'); if(b){ S.clef=b.dataset.v; drawOpts(); next(); } };
   } else {
-    $('opts').innerHTML = `${lvl}<span class="lbl">הצגה:</span>${segHtml('showSeg',[['keys','קלידים'],['staff','חמשה'],['both','שניהם']],S.show)}${auto}`;
+    $('opts').innerHTML = `${lvl}${grp('הצגה', segHtml('showSeg',[['keys','קלידים'],['staff','חמשה'],['both','שניהם']],S.show))}${auto}`;
     $('showSeg').onclick = e=>{ const b=e.target.closest('button'); if(b){ S.show=b.dataset.v; drawOpts(); if(q) renderQuestion(); } };
   }
   $('autoChk').onchange = e=>{ S.auto = e.target.checked; if(S.auto) hearNow(false); };
