@@ -11,6 +11,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
 h1{margin:0 0 4px;font-size:26px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+nav a{padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chord.flash{outline:3px solid var(--accent)}
 .sub{color:var(--mute);margin:0 0 18px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -78,6 +82,7 @@ body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;use
 <body class="staff-on">
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – אקורדים</h1>
+  <nav><a href="index.html" class="on">אקורדים</a><a href="progression.html">מעבר בין אקורדים</a></nav>
   <p class="sub">בחרו תו שורש וקבלו את כל האקורדים ממנו: נוסחה, תווים, מרווחים בעברית, והיפוכים עם דיאגרמת קלידים. לחיצה על ▶ משמיעה את האקורד.</p>
 
   <div class="panel">
@@ -301,7 +306,7 @@ function render(){
     const start = Math.floor(Math.min(...allP)/12)*12;
     const end = Math.ceil((Math.max(...allP)+1)/12)*12 - 1;
     const formula = c.f.map(fmtDeg).join('-');
-    html += `<details class="chord card-open" open data-ci="${ci}">
+    html += `<details class="chord card-open" open data-ci="${ci}" data-sym="${esc(c.sym)}">
       <summary><span class="cname">${esc(rn+c.sym)}</span><span class="cheb">${c.he}</span>
       <span class="alts secret">${[c.sym||'(ללא סיומת)',...c.alt].map((x,i)=>`<span class="alt">${esc(rn+(i===0&&!c.sym?'':x))}</span>`).join('')}</span>
       <span class="formula secret">${formula}</span></summary><div class="body">`;
@@ -377,7 +382,18 @@ document.addEventListener('keydown', e=>{
   const k = e.key.toUpperCase();
   if(LETTERS.includes(k)) setRoot({letter:LETTERS.indexOf(k), acc:0});
 });
-setRoot({letter:0, acc:0});
+function applyHash(){
+  const m = decodeURIComponent(location.hash.slice(1)).match(/^([A-G])([#b]?)~(.*)$/);
+  if(!m) return false;
+  filter = 'all'; catsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.k==='all'));
+  if(m[2]){ spell = m[2]==='b' ? -1 : 1; document.querySelectorAll('#spell button').forEach(x=>x.classList.toggle('on', +x.dataset.s===spell)); }
+  setRoot({letter:LETTERS.indexOf(m[1]), acc: m[2]==='#'?1:(m[2]==='b'?-1:0)});
+  const el = document.querySelector(`details.chord[data-sym="${m[3]}"]`);
+  if(el){ el.open = true; el.classList.add('flash'); el.scrollIntoView({block:'start'}); setTimeout(()=>el.classList.remove('flash'), 2500); }
+  return true;
+}
+window.addEventListener('hashchange', applyHash);
+if(!applyHash()) setRoot({letter:0, acc:0});
 </script>
 </body>
 </html>

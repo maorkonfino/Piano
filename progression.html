@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="he" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת פסנתר – מעבר בין אקורדים</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--bass:#2e8b57;--opt:#8e5bd0;--chip:#efece4;--white:#fdfdfb;--black:#222;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--bass:#5fd09a;--opt:#b794f6;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:26px}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+nav a{padding:6px 14px;border-radius:9px;background:var(--chip);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+nav a.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=text]{flex:1;min-width:220px;font:inherit;font-size:18px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);direction:ltr;font-family:ui-monospace,Menlo,monospace}
+.mute{color:var(--mute);font-size:13px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}
+.seg button.on,.rootpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rootpick{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;flex:1;min-width:300px;max-width:520px;direction:ltr}
+.rootpick button{padding:0;height:46px;font-weight:700;font-size:16px}
+.rootpick button.blk{background:var(--black);color:#fff;border-color:var(--black)}
+.rootpick button.blk.on{background:var(--accent);border-color:var(--accent)}
+.qpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;direction:ltr}
+.qpick button{display:flex;flex-direction:column;align-items:center;padding:8px 4px;line-height:1.2}
+.qpick button b{font-size:18px}
+.qpick button span{font-size:11px;color:var(--mute)}
+.qpick button:hover span{color:var(--accent)}
+select{font:inherit;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);direction:ltr}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;direction:ltr;min-height:44px}
+.chip{display:flex;align-items:center;gap:2px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:2px 4px 2px 10px;font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.chip button{padding:0 6px;border:0;background:none;color:var(--mute);font-size:14px}
+.chip button:hover{color:var(--accent)}
+.chip .x:hover{color:var(--err)}
+.qpick button:disabled{opacity:.5;cursor:not-allowed}
+.optnote{color:var(--opt);font-weight:600}
+.emptyp{color:var(--mute);font-size:14px}
+.err{color:var(--err)}
+.ex{font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:3px 10px}
+.chordcard h2{margin:0;font-size:22px;direction:ltr;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.chordcard h2 small{font-size:13px;color:var(--mute);font-weight:400;direction:ltr}
+.he,.box h4,.fing,.sum,.move li,.legend,.panel>.mute,.emptyp{direction:rtl;text-align:right}
+.move h3{direction:rtl;justify-content:flex-start}
+.legend{justify-content:flex-start}
+.fing,.box h4{unicode-bidi:plaintext}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:10px}
+.box{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
+.box h4{margin:0 0 4px;font-size:14px}
+.box h4 span{color:var(--mute);font-weight:400;font-size:12px}
+.kb{direction:ltr}
+.kb svg{width:100%;height:auto;display:block}
+.fing{font-size:13px;margin-top:4px}
+.notes{direction:ltr;font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.move{margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px dashed var(--accent);background:var(--card)}
+.move h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.move ul{margin:6px 0 0;padding:0;list-style:none}
+.move li{margin:0;padding:5px 0;border-top:1px solid var(--line)}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate;font-weight:700}
+.sum{font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎹 מחברת פסנתר – מעבר בין אקורדים</h1>
+  <nav><a href="index.html">אקורדים</a><a href="progression.html" class="on">מעבר בין אקורדים</a></nav>
+
+  <div class="panel">
+    <b>1. בחרו שורש</b> <span class="mute" id="hint"></span>
+    <div class="row" style="margin-top:8px;align-items:flex-start">
+      <div class="seg" id="spell"><button type="button" data-s="1" class="on">♯ דיאז</button><button type="button" data-s="-1">♭ במול</button></div>
+      <div class="rootpick" id="rootpick"></div>
+    </div>
+    <b style="display:block;margin-top:14px">2. לחצו על האקורד כדי להוסיף אותו</b>
+    <div class="qpick" id="qpick" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px"><label class="mute" for="bass">בס אחר (לא חובה):</label><select id="bass"></select></div>
+  </div>
+
+  <div class="panel">
+    <div class="row"><b>מהלך האקורדים שלי</b><span style="flex:1"></span>
+      <button type="button" id="undo">↶ בטל אחרון</button><button type="button" id="clear">נקה הכול</button><button type="button" class="primary" id="playAll">▶ נגן הכול</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+// ================= תורת המוזיקה =================
+const LETTERS = ['C','D','E','F','G','A','B'];
+const NAT = [0,2,4,5,7,9,11];
+const MAJ = {1:0,2:2,3:4,4:5,5:7,6:9,7:11};
+const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const FORMULAS = {
+  '':['1','3','5'], 'm':['1','b3','5'], 'dim':['1','b3','b5'], 'aug':['1','3','#5'], 'sus2':['1','2','5'], 'sus4':['1','4','5'],
+  '6':['1','3','5','6'], 'm6':['1','b3','5','6'],
+  'maj7':['1','3','5','7'], '7':['1','3','5','b7'], 'm7':['1','b3','5','b7'], 'm7b5':['1','b3','b5','b7'], 'dim7':['1','b3','b5','bb7'], 'mMaj7':['1','b3','5','7']
+};
+const QUALITY = {'':'','maj':'','M':'','m':'m','min':'m','-':'m','−':'m','dim':'dim','°':'dim','aug':'aug','+':'aug','sus2':'sus2','sus4':'sus4','sus':'sus4',
+  '6':'6','m6':'m6','min6':'m6','maj7':'maj7','M7':'maj7','Δ':'maj7','Δ7':'maj7','7':'7','m7':'m7','min7':'m7','-7':'m7','−7':'m7',
+  'm7b5':'m7b5','ø':'m7b5','ø7':'m7b5','m7(b5)':'m7b5','min7b5':'m7b5','dim7':'dim7','°7':'dim7','mMaj7':'mMaj7','m(maj7)':'mMaj7','mM7':'mMaj7'};
+const INV_HE = ['מצב יסוד','היפוך ראשון','היפוך שני','היפוך שלישי'];
+
+function parseSym(s){
+  const m = String(s).trim().match(/^([A-G])([#b♯♭]?)([^/]*)(?:\/([A-G])([#b♯♭]?))?$/);
+  if(!m) return null;
+  const q = QUALITY[m[3]]; if(q === undefined) return null;
+  const acc = a => a==='#'||a==='♯' ? 1 : (a==='b'||a==='♭' ? -1 : 0);
+  return {letter:LETTERS.indexOf(m[1]), acc:acc(m[2]), q, text:s.trim(), bass: m[4] ? {letter:LETTERS.indexOf(m[4]), acc:acc(m[5])} : null};
+}
+function parseDeg(tok){ const m = tok.match(/^(b*|#*)(\d+)$/); return {acc: m[1] ? (m[1][0]==='#' ? m[1].length : -m[1].length) : 0, deg:+m[2]}; }
+function noteName(li, pitch){ const natP = NAT[((li%7)+7)%7] + 12*Math.floor(li/7); const a = pitch - natP; return LETTERS[((li%7)+7)%7] + (ACC[a] ?? '?'); }
+function buildChord(c){
+  const rootPitch = NAT[c.letter] + c.acc;
+  return FORMULAS[c.q].map(tok=>{
+    const {acc, deg} = parseDeg(tok);
+    const li = c.letter + deg - 1, pitch = rootPitch + MAJ[deg] + acc;
+    return {li, pitch, tok, name: noteName(li, pitch)};
+  });
+}
+function invert(notes, i){ return notes.map((n,idx)=> idx<i ? {...n, li:n.li+7, pitch:n.pitch+12} : {...n}).sort((a,b)=>a.pitch-b.pitch); }
+const shiftOct = (notes, o) => notes.map(n=>({...n, li:n.li+7*o, pitch:n.pitch+12*o}));
+
+// ================= בחירת היפוכים (תנועה מינימלית) =================
+const LO = 0, HI = 19;   // טווח יד ימין: דו אמצעי עד סול גבוה
+function candidates(base){
+  const out = [];
+  for(let i=0;i<base.length;i++){
+    const inv = invert(base, i);
+    for(let o=-2;o<=2;o++){
+      const v = shiftOct(inv, o);
+      if(v[0].pitch >= LO && v[v.length-1].pitch <= HI) out.push({notes:v, inv:i});
+    }
+  }
+  return out;
+}
+// התאמה אופטימלית בין שני אקורדים: מחזיר עלות ומיפוי {from:i,to:j}
+function match(A, B){
+  const a = A.map(n=>n.pitch), b = B.map(n=>n.pitch);
+  const swap = a.length > b.length;
+  const small = swap ? b : a, big = swap ? a : b;
+  let best = null;
+  const rec = (si, start, chosen) => {
+    if(si === small.length){
+      let cost = 0; chosen.forEach((bi,k)=>{ cost += Math.abs(small[k]-big[bi]); });
+      cost += (big.length - small.length) * 1.5;
+      if(!best || cost < best.cost) best = {cost, chosen:[...chosen]};
+      return;
+    }
+    for(let bi=start; bi<=big.length-(small.length-si); bi++){ chosen.push(bi); rec(si+1, bi+1, chosen); chosen.pop(); }
+  };
+  rec(0, 0, []);
+  const pairs = best.chosen.map((bi,k)=> swap ? {from:bi, to:k} : {from:k, to:bi});
+  return {cost: best.cost, pairs};
+}
+const centerPenalty = v => 0.15 * Math.abs(v.reduce((s,n)=>s+n.pitch,0)/v.length - 9);
+function chooseVoicings(bases){
+  const cands = bases.map(candidates);
+  const dp = [], back = [];
+  cands.forEach((cs,k)=>{
+    dp[k] = []; back[k] = [];
+    cs.forEach((c,ci)=>{
+      if(k===0){ dp[k][ci] = centerPenalty(c.notes); back[k][ci] = -1; return; }
+      let bestV = Infinity, bestP = 0;
+      cands[k-1].forEach((p,pi)=>{ const v = dp[k-1][pi] + match(p.notes, c.notes).cost; if(v < bestV){ bestV = v; bestP = pi; } });
+      dp[k][ci] = bestV + centerPenalty(c.notes); back[k][ci] = bestP;
+    });
+  });
+  let ci = dp[dp.length-1].reduce((bi,v,i,arr)=> v < arr[bi] ? i : bi, 0);
+  const picked = [];
+  for(let k=cands.length-1;k>=0;k--){ picked[k] = cands[k][ci]; ci = back[k][ci]; }
+  return picked;
+}
+function fingersFor(v){
+  if(v.length === 3) return (v[2].pitch - v[1].pitch >= 5) ? [1,2,5] : [1,3,5];
+  if(v.length === 4) return [1,2,3,5];
+  return [1,2,3,4,5];
+}
+// בס ידשמאל: מסלול קצר ביותר בתוך אוקטבה אחת מתחת לדו האמצעי
+function bassLine(bassPcs){
+  const out = []; let prev = null;
+  bassPcs.forEach(pc=>{
+    if(prev === null){ out.push({pitch: pc-12, d:0, wrapped:false}); prev = pc-12; return; }
+    let d = ((pc - ((prev%12)+12)%12) + 12) % 12; if(d > 6) d -= 12;
+    let p = prev + d;
+    if(p < -17) p += 12; if(p > -1) p -= 12;
+    out.push({pitch:p, d:p-prev, wrapped:false}); prev = p;
+  });
+  return out;
+}
+
+// ================= ציור קלידים =================
+const WP = [0,2,4,5,7,9,11];
+function kbSvg(items, start, end){
+  const W = 22, HW = 96, HB = 60;
+  const by = new Map(items.map(n=>[n.pitch, n]));
+  const whites = [], blacks = []; const idx = {}; let wi = 0;
+  for(let p=start;p<=end;p++){ const pc=((p%12)+12)%12; if(WP.includes(pc)){ idx[p]=wi; whites.push({p,x:wi*W,pc}); wi++; } }
+  for(let p=start;p<=end;p++){ const pc=((p%12)+12)%12; if(!WP.includes(pc) && idx[p-1]!==undefined) blacks.push({p,x:idx[p-1]*W+W*0.66}); }
+  const fill = n => n.kind==='bass' ? 'var(--bass)' : (n.kind==='opt' ? 'var(--opt)' : (n.kind==='root' ? 'var(--accent)' : 'var(--tone)'));
+  let s = `<svg viewBox="0 0 ${wi*W} ${HW+2}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+  for(const k of whites){
+    const n = by.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W}" height="${HW}" rx="3" fill="${n?fill(n):'var(--white)'}" stroke="var(--mute)"/>`;
+    if(n){
+      if(n.finger) s += `<text x="${k.x+W/2}" y="${HW-24}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${n.finger}</text>`;
+      s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n.name}</text>`;
+    } else if(k.pc===0) s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="9" fill="var(--mute)">C${Math.floor(k.p/12)+4}</text>`;
+  }
+  for(const k of blacks){
+    const n = by.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W*0.62}" height="${HB}" rx="2" fill="${n?fill(n):'var(--black)'}" stroke="var(--black)"/>`;
+    if(n){
+      if(n.finger) s += `<text x="${k.x+W*0.31}" y="${HB-24}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${n.finger}</text>`;
+      s += `<text x="${k.x+W*0.31}" y="${HB-7}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${n.name}</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+
+// ================= טקסט הסבר =================
+const STEP_HE = {1:'חצי טון',2:'טון שלם',3:'טון וחצי',4:'שני טונים',5:'שני טונים וחצי',6:'שלושה טונים'};
+const stepHe = n => STEP_HE[n] || `${n} חצאי טונים`;
+function explain(prev, next, mapRes, bassFrom, bassTo, bassMove, basicCost, sugCost){
+  const items = [];
+  const fa = prev.fingers, fb = next.fingers;
+  const stay = [], move = [];
+  mapRes.pairs.forEach(({from,to})=>{
+    const a = prev.notes[from], b = next.notes[to], d = b.pitch - a.pitch;
+    if(d === 0) stay.push({f:fa[from], name:a.name});
+    else move.push({f:fa[from], from:a.name, to:b.name, d});
+  });
+  const dropped = prev.notes.map((_,i)=>i).filter(i=>!mapRes.pairs.some(p=>p.from===i));
+  const added = next.notes.map((_,i)=>i).filter(i=>!mapRes.pairs.some(p=>p.to===i));
+  if(stay.length) items.push(`<b>נשארים במקום:</b> ${stay.map(s=>`אצבע ${s.f} על <span class="mono">${s.name}</span>`).join(', ')}. אל תרימו אותם, זה הקשר בין שני האקורדים.`);
+  move.sort((x,y)=>x.f-y.f).forEach(m=>{
+    items.push(`אצבע ${m.f}: <span class="mono">${m.from} ← ${m.to}</span>, ${m.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(m.d))}.`);
+  });
+  dropped.forEach(i=>items.push(`אצבע ${fa[i]} משתחררת מ-<span class="mono">${prev.notes[i].name}</span> (לאקורד הבא אין תו כזה).`));
+  added.forEach(j=>items.push(`אצבע ${fb[j]} מצטרפת על <span class="mono">${next.notes[j].name}</span>.`));
+  const bm = bassMove;
+  if(bm.d === 0) items.push(`<b>יד שמאל:</b> נשארת על <span class="mono">${bassFrom}</span>.`);
+  else items.push(`<b>יד שמאל:</b> <span class="mono">${bassFrom} ← ${bassTo}</span>, ${bm.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(bm.d))}${bm.wrapped?' (אפשר להחליף אוקטבה כדי להישאר במקום נוח)':''}.`);
+  const total = move.reduce((s,m)=>s+Math.abs(m.d),0);
+  let tip;
+  if(!move.length && !added.length && !dropped.length) tip = 'אותם תווים בדיוק, רק לשנות את הבס.';
+  else if(total <= 3 && stay.length) tip = 'מעבר חלק: רוב היד נשארת במקום וזזים רק צעדים קטנים.';
+  else if(total <= 4) tip = 'מעבר קצר, האצבעות זזות מעט.';
+  else tip = 'המעבר זז יותר מהרגיל, תתרגלו אותו לאט בלי הבס ואז הוסיפו אותו.';
+  return {items, tip, total};
+}
+
+// ================= רינדור =================
+let lastFull = null;
+function render(){
+  const chords = prog.map(parseSym).filter(Boolean);
+  const out = document.getElementById('out');
+  if(!chords.length){ out.innerHTML = ''; lastFull = null; return; }
+
+  const bases = chords.map(buildChord);
+  const full = chooseVoicings(bases).map(p=>({notes:p.notes, inv:p.inv, fingers:fingersFor(p.notes)}));
+  const bassPcs = chords.map(c=>{ const b = c.bass || {letter:c.letter, acc:c.acc}; return ((NAT[b.letter]+b.acc)%12+12)%12; });
+  const bl = bassLine(bassPcs);
+  const bassNames = chords.map(c=>{ const b = c.bass || {letter:c.letter, acc:c.acc}; return LETTERS[b.letter] + ACC[b.acc]; });
+  lastFull = full.map((v,k)=>({rh:v.notes.map(n=>n.pitch), bass:bl[k].pitch}));
+
+  const basicCosts = []; let bprev = bases[0];
+  for(let k=1;k<bases.length;k++){
+    let best = null;
+    for(let o=-1;o<=1;o++){ const cand = shiftOct(bases[k], o), m = match(bprev, cand); if(!best || m.cost < best.cost) best = {cost:m.cost, cand}; }
+    basicCosts.push(best.cost); bprev = best.cand;
+  }
+  const START = -17, END = 23;
+  let html = '';
+  chords.forEach((c,k)=>{
+    const base = bases[k], v = full[k];
+    const isOpt = n => ((n.pitch%12)+12)%12 === bassPcs[k];
+    const basicItems = base.map(n=>({pitch:n.pitch, name:n.name, kind:n.tok==='1'?'root':'rh'}));
+    const sugItems = v.notes.map((n,i)=>({pitch:n.pitch, name:n.name, finger:v.fingers[i], kind: isOpt(n) ? 'opt' : 'rh'}));
+    sugItems.push({pitch:bl[k].pitch, name:bassNames[k], finger:'5', kind:'bass'});
+    const hasOpt = v.notes.some(isOpt);
+    html += `<div class="card chordcard"><h2>${c.text}<small>${base.map(n=>n.name).join(' – ')}</small></h2>
+      <div class="two">
+        <div class="box"><h4>צורה בסיסית <span>(מצב יסוד, יד ימין)</span></h4><div class="kb">${kbSvg(basicItems, START, END)}</div>
+          <div class="fing">תווים: <span class="notes">${base.map(n=>n.name).join(' ')}</span></div></div>
+        <div class="box"><h4>צורה מוצעת <span>(${INV_HE[v.inv]}, ${k>0?'הכי קרובה לאקורד הקודם':'מתאימה להמשך'})</span></h4><div class="kb">${kbSvg(sugItems, START, END)}</div>
+          <div class="fing">יד ימין, אצבעות <span class="mono">${v.fingers.join('-')}</span> על <span class="notes">${v.notes.map(n=>n.name).join(' ')}</span> · יד שמאל, אצבע 5 על <span class="mono">${bassNames[k]}</span>${hasOpt?'<br><span class="optnote">התו הסגול ביד ימין אופציונלי: היד השמאלית כבר מנגנת אותו בבס.</span>':''}</div></div>
+      </div></div>`;
+    if(k < chords.length-1){
+      const nv = full[k+1];
+      const ex = explain(v, nv, match(v.notes, nv.notes), bassNames[k], bassNames[k+1], bl[k+1], 0, 0);
+      const basicCost = basicCosts[k];
+      html += `<div class="move"><h3>${c.text} <span>←</span> ${chords[k+1].text}</h3>
+        <div class="sum">${ex.tip} <span class="mute">(תנועת יד ימין: ${ex.total} חצאי טונים${basicCost>ex.total?`, לעומת ${basicCost} אם מנגנים כל אקורד במצב יסוד`:''})</span></div>
+        <ul>${ex.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+    }
+  });
+  html += `<div class="legend"><span><i style="background:var(--accent)"></i>תו השורש (צורה בסיסית)</span><span><i style="background:var(--tone)"></i>יד ימין</span><span><i style="background:var(--opt)"></i>תו אופציונלי ביד ימין (כבר בבס)</span><span><i style="background:var(--bass)"></i>בס, יד שמאל</span><span>המספר על המקש = אצבע (1 אגודל, 5 זרת)</span></div>`;
+  out.innerHTML = html;
+}
+
+// ================= אודיו =================
+let ctx;
+function tone(midi, t0, dur){
+  const f = 440*Math.pow(2,(midi-69)/12);
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+  o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2; g2.gain.value=0.25;
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(0.2,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+  o.start(t0); o2.start(t0); o.stop(t0+dur+.05); o2.stop(t0+dur+.05);
+}
+function playAll(list){
+  if(!list) return;
+  ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+  const t = ctx.currentTime + 0.05;
+  list.forEach((v,k)=>{ [...v.rh, v.bass].forEach(p=>tone(60+p, t+k*1.2, 1.5)); });
+}
+
+// ================= בקרה =================
+const QUALS = [['','מאג׳ור'],['m','מינור'],['dim','מוקטן'],['aug','מוגדל'],['sus2','סוס 2'],['sus4','סוס 4'],['6','מאג׳ור 6'],['m6','מינור 6'],
+  ['maj7','מאג׳ור 7'],['7','דומיננטה 7'],['m7','מינור 7'],['m7b5','חצי מוקטן'],['dim7','מוקטן 7'],['mMaj7','מינור מאג׳ור 7']];
+const SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], FLAT = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const BLACK = new Set([1,3,6,8,10]);
+let prog = [], rootPc = null, spell = 1;
+const nameOf = pc => (spell===1 ? SHARP : FLAT)[pc];
+const $ = id => document.getElementById(id);
+
+function drawRoots(){
+  $('rootpick').innerHTML = '';
+  for(let pc=0;pc<12;pc++){
+    const b = document.createElement('button'); b.type='button'; b.textContent = nameOf(pc).replace('#','♯').replace(/(.)b$/,'$1♭');
+    if(BLACK.has(pc)) b.classList.add('blk'); if(pc===rootPc) b.classList.add('on');
+    b.onclick = ()=>{ rootPc = pc; drawRoots(); drawQuals(); };
+    $('rootpick').appendChild(b);
+  }
+}
+function drawQuals(){
+  $('qpick').innerHTML = QUALS.map(([q,he])=>`<button type="button" data-q="${q}" ${rootPc===null?'disabled':''}><b>${rootPc===null ? (q||'maj') : nameOf(rootPc)+q}</b><span>${he}</span></button>`).join('');
+}
+function drawBass(){
+  const keep = $('bass').value;
+  $('bass').innerHTML = '<option value="">ללא</option>' + Array.from({length:12},(_,pc)=>`<option value="${pc}">${nameOf(pc)}</option>`).join('');
+  $('bass').value = keep;
+}
+function drawChips(){
+  $('chips').innerHTML = prog.length ? prog.map((c,i)=>`<span class="chip">${i>0?`<button type="button" data-mv="${i}:-1" title="הזז שמאלה">‹</button>`:''}${c}${i<prog.length-1?`<button type="button" data-mv="${i}:1" title="הזז ימינה">›</button>`:''}<button type="button" class="x" data-del="${i}" title="הסר">✕</button></span>`).join('') : '<span class="emptyp">בחרו שורש ואז לחצו על סוג אקורד כדי להוסיף אותו.</span>';
+}
+function update(){
+  drawChips(); render();
+  try{ history.replaceState(null,'', prog.length ? '#p=' + encodeURIComponent(prog.join(',')) : location.pathname); }catch(e){}
+}
+$('qpick').addEventListener('click', e=>{
+  const b = e.target.closest('[data-q]'); if(!b || rootPc===null) return;
+  const bass = $('bass').value;
+  prog.push(nameOf(rootPc) + b.dataset.q + (bass!=='' && +bass!==rootPc ? '/' + nameOf(+bass) : ''));
+  update();
+});
+$('chips').addEventListener('click', e=>{
+  const d = e.target.closest('[data-del]'), m = e.target.closest('[data-mv]');
+  if(d){ prog.splice(+d.dataset.del,1); update(); }
+  if(m){ const [i,dir] = m.dataset.mv.split(':').map(Number); const j=i+dir; [prog[i],prog[j]]=[prog[j],prog[i]]; update(); }
+});
+$('undo').onclick = ()=>{ prog.pop(); update(); };
+$('clear').onclick = ()=>{ prog = []; update(); };
+$('spell').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  spell = +b.dataset.s; document.querySelectorAll('#spell button').forEach(x=>x.classList.toggle('on',x===b));
+  drawRoots(); drawQuals(); drawBass();
+});
+$('playAll').addEventListener('click', ()=>playAll(lastFull));
+(function(){
+  const m = location.hash.match(/^#p=(.*)$/);
+  prog = m ? decodeURIComponent(m[1]).split(',').filter(c=>parseSym(c)) : [];
+  drawRoots(); drawQuals(); drawBass(); update();
+})();
+</script>
+</body>
+</html>
