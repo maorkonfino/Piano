@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="he" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחברת אקורדים</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d20;--mute:#6b6b73;--line:#e3dfd6;--accent:#d9622b;--tone:#2f6fd0;--chip:#efece4;--white:#fdfdfb;--black:#222;--ok:#2e8b57}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212125;--ink:#f1f1ee;--mute:#9a9aa3;--line:#34343a;--accent:#ff8a50;--tone:#6aa2ff;--chip:#2c2c32;--white:#e9e7e0;--black:#0e0e10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0 0 4px;font-size:26px}
+.sub{color:var(--mute);margin:0 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbl{font-size:13px;color:var(--mute);margin-inline-end:4px}
+.letters,.accs,.cats{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:9px;padding:6px 12px}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.letters button{width:42px;height:42px;font-size:18px;font-weight:700;padding:0}
+.accs button{width:42px;height:42px;font-size:20px;padding:0}
+input[type=text]{width:84px;font:inherit;font-size:18px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;direction:ltr}
+
+.spacer{flex:1}
+details.chord{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+details.chord>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+details.chord>summary::-webkit-details-marker{display:none}
+details.chord>summary::before{content:"▸";color:var(--mute);transition:.15s}
+details.chord[open]>summary::before{transform:rotate(90deg)}
+.cname{font-size:22px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.cheb{color:var(--mute)}
+.alts{display:flex;gap:6px;flex-wrap:wrap;direction:ltr}
+.alt{background:var(--chip);border-radius:6px;padding:0 8px;font-size:13px;color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.formula{margin-inline-start:auto;font-family:ui-monospace,Menlo,monospace;direction:ltr;background:var(--chip);padding:2px 10px;border-radius:8px;font-size:15px}
+.body{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px;margin-top:14px}
+.inv{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.inv h4{margin:0 0 2px;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.inv h4 .slash{direction:ltr;font-weight:700;color:var(--accent)}
+.inv h4 .fb{color:var(--mute);font-size:12px;font-weight:400}
+.kb{direction:ltr;margin:8px 0}
+.kb svg{width:100%;height:auto;display:block}
+.chain{display:flex;direction:ltr;align-items:flex-start;gap:0;flex-wrap:wrap;row-gap:10px;margin:6px 0 2px}
+.node{display:flex;flex-direction:column;align-items:center}
+.pill{min-width:40px;text-align:center;padding:3px 8px;border-radius:999px;font-weight:700;background:var(--tone);color:#fff}
+.pill.r{background:var(--accent)}
+.link{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:0 4px}
+.link span{font-size:12px;color:var(--mute);text-align:center;line-height:1.2}
+.link i{font-style:normal;color:var(--mute);line-height:1}
+.play{display:flex;gap:6px;margin-top:6px}
+.play button{font-size:13px;padding:3px 10px}
+.explain{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 24px}
+.steps{margin:6px 0 0;padding:0;list-style:none}
+.steps li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.muted{color:var(--mute);font-size:12px}
+.rootpick{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;width:100%;direction:ltr}
+.rootpick button{padding:0;height:52px;font-size:17px;font-weight:700}
+.rootpick button.blk{background:var(--black);color:#fff;border-color:var(--black)}
+.rootpick button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:flex;gap:0}.seg button{border-radius:0}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0}
+@media(max-width:560px){.rootpick button{font-size:12px;height:44px}}
+table.deg{border-collapse:collapse;margin-top:10px;width:100%}
+table.deg td,table.deg th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:start;font-size:14px}
+table.deg th{color:var(--mute);font-weight:500;font-size:12px}
+.mono{font-family:ui-monospace,Menlo,monospace;direction:ltr;unicode-bidi:isolate}
+.h5{margin:14px 0 0;font-size:13px;color:var(--mute);font-weight:600}
+body.practice .card-open:not(.shown) .secret{filter:blur(8px);cursor:pointer;user-select:none}
+.hint{color:var(--mute);font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎹 מחברת פסנתר – אקורדים</h1>
+  <p class="sub">בחרו תו שורש וקבלו את כל האקורדים ממנו: נוסחה, תווים, מרווחים בעברית, והיפוכים עם דיאגרמת קלידים. לחיצה על ▶ משמיעה את האקורד.</p>
+
+  <div class="panel">
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1;min-width:300px"><div class="row" style="margin-bottom:6px"><span class="lbl">בחרו תו שורש:</span><div class="seg" id="spell"><button data-s="1" class="on">♯ דיאז</button><button data-s="-1">♭ במול</button></div></div><div class="rootpick" id="rootpick"></div></div>
+      <span class="spacer"></span>
+      <button id="practice" title="מטשטש את התשובות – לחצו על כרטיס כדי לחשוף">🎯 מצב תרגול</button>
+      <button id="toggleAll">קפל/פרוס הכול</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="lbl">הצג:</span>
+      <div class="cats" id="cats"></div>
+    </div>
+  </div>
+
+  <div id="out"></div>
+</div>
+
+<script>
+// ============================================================
+//  נתונים – כאן מוסיפים אקורדים חדשים כשלומדים אותם
+//  formula: דרגות יחסית לסולם מז'ורי של השורש. b = במול, # = דיאז
+// ============================================================
+const CATS = {triad:'טריאדות', seventh:'ספטאקורדים'};
+const CHORDS = [
+  {sym:'',      alt:['maj', 'M', 'Δ'], he:'מאג׳ור',                 cat:'triad',   f:['1','3','5'], fig:'triad'},
+  {sym:'m',     alt:['min', '-', '−'], he:'מינור',                 cat:'triad',   f:['1','b3','5'], fig:'triad'},
+  {sym:'dim',   alt:['°', 'm♭5'], he:'מוקטן',                 cat:'triad',   f:['1','b3','b5'], fig:'triad'},
+  {sym:'aug',   alt:['+', '#5', '(♯5)'], he:'מוגדל',                 cat:'triad',   f:['1','3','#5'], fig:'triad'},
+  {sym:'maj7',  alt:['M7', 'Δ7', 'Δ', 'maj'], he:'מאג׳ור 7',          cat:'seventh', f:['1','3','5','7'], fig:'seventh'},
+  {sym:'7',     alt:['dom7'], he:'דומיננטה 7',       cat:'seventh', f:['1','3','5','b7'], fig:'seventh'},
+  {sym:'m7',    alt:['min7', '-7', '−7'], he:'מינור 7',          cat:'seventh', f:['1','b3','5','b7'], fig:'seventh'},
+  {sym:'m7b5',  alt:['ø', 'ø7', 'min7♭5', 'm7(♭5)'], he:'מינור 7 במול 5 (חצי מוקטן)',             cat:'seventh', f:['1','b3','b5','b7'], fig:'seventh'},
+  {sym:'dim7',  alt:['°7'], he:'מוקטן 7',          cat:'seventh', f:['1','b3','b5','bb7'], fig:'seventh'},
+  {sym:'mMaj7', alt:['m(maj7)', 'mM7', 'min(maj7)', '−Δ7', 'mΔ7'], he:'מינור מאג׳ור 7', cat:'seventh', f:['1','b3','5','7'], fig:'seventh'},
+  // עוד אקורדים לעתיד (להוסיף כשלומדים): 6, m6, 9, maj9, m9, sus2, sus4, 7sus4, add9 ...
+  // למשל: {sym:'sus4', he:'סוס 4', cat:'sus', f:['1','4','5'], fig:'triad'}  (ולהוסיף cat:'sus' ל-CATS)
+];
+const FIG = {triad:['5/3','6/3','6/4'], seventh:['7','6/5','4/3','4/2']};
+const INV_NAMES = ['מצב יסוד','היפוך ראשון','היפוך שני','היפוך שלישי','היפוך רביעי'];
+
+// ---------------- תורת המוזיקה ----------------
+const LETTERS = ['C','D','E','F','G','A','B'];
+const NAT = [0,2,4,5,7,9,11];                     // סמיטונים של התווים הטבעיים
+const MAJ = {1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:14};  // היסט דרגה בסולם מז'ורי
+const ACC = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const NUM_HE = {1:'פריימה',2:'סקונדה',3:'טרצה',4:'קוורטה',5:'קווינטה',6:'סקסטה',7:'ספטימה',8:'אוקטבה',9:'נונה'};
+const BASE = {1:0,2:2,3:4,4:5,5:7,6:9,7:11,8:12};
+
+function parseDeg(tok){
+  const m = tok.match(/^(b*|#*)(\d+)$/);
+  const acc = m[1] ? (m[1][0]==='#' ? m[1].length : -m[1].length) : 0;
+  return {acc, deg:+m[2]};
+}
+function fmtDeg(tok){ return tok.replace(/bb/g,'𝄫').replace(/b/g,'♭').replace(/#/g,'♯'); }
+
+// n = מספר המרווח (טרצה=3), semis = מרחק בסמיטונים. מחזיר שם בעברית
+function intervalHe(n, semis){
+  let k = n, extra = 0;
+  if(n>8){ k = n-7; extra = 12; }
+  const diff = semis - extra - BASE[k];
+  const perfect = (k===1 || k===4 || k===5 || k===8);
+  let q;
+  if(perfect){ q = {0:'זכה',1:'מוגדלת','-1':'מוקטנת',2:'מוגדלת כפולה','-2':'מוקטנת כפולה'}[diff]; }
+  else { q = {0:'גדולה','-1':'קטנה',1:'מוגדלת','-2':'מוקטנת',2:'מוגדלת כפולה','-3':'מוקטנת כפולה'}[diff]; }
+  if(k===1 && n===1 && diff===0) return 'פריימה';
+  if(k===8 && diff===0) return 'אוקטבה';
+  if(q===undefined) q = '?';
+  let name = NUM_HE[n>8?9:n] + ' ' + q;
+  if((n===4 && diff===1) || (n===5 && diff===-1)) name += ' (טריטון)';
+  return name;
+}
+
+function parseRoot(str){
+  const m = String(str).trim().match(/^([A-Ga-g])([#♯b♭]?)$/);
+  if(!m) return null;
+  return {letter:LETTERS.indexOf(m[1].toUpperCase()), acc: m[2]==='#'||m[2]==='♯' ? 1 : (m[2]===''?0:-1)};
+}
+const rootName = r => LETTERS[r.letter] + ACC[r.acc];
+
+// בונה תווי אקורד במצב יסוד: [{li: אינדקס אות מוחלט, pitch: סמיטון מוחלט, deg, name}]
+function buildChord(root, f){
+  const rootPitch = NAT[root.letter] + root.acc;
+  return f.map(tok=>{
+    const {acc, deg} = parseDeg(tok);
+    const li = root.letter + deg - 1;
+    const pitch = rootPitch + MAJ[deg] + acc;
+    const natP = NAT[li%7] + 12*Math.floor(li/7);
+    const a = pitch - natP;
+    return {li, pitch, tok, name: LETTERS[li%7] + (ACC[a] ?? '?')};
+  });
+}
+function invert(notes, i){
+  return notes.map((n,idx)=> idx<i ? {...n, li:n.li+7, pitch:n.pitch+12} : {...n})
+              .sort((a,b)=>a.pitch-b.pitch);
+}
+
+// ---------------- ציור ----------------
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const WP = [0,2,4,5,7,9,11], BLK = {1:1,3:3,6:6,8:8,10:10};
+
+function keyboardSvg(notes, start, end, rootPitchAbs){
+  const W=26, HW=92, HB=56;
+  const byPitch = new Map(notes.map(n=>[n.pitch, n]));
+  let whites = [], blacks = [], wi = 0, whiteIdxOf = {};
+  for(let p=start; p<=end; p++){
+    const pc = ((p%12)+12)%12;
+    if(WP.includes(pc)){ whiteIdxOf[p]=wi; whites.push({p, x:wi*W, pc}); wi++; }
+  }
+  for(let p=start; p<=end; p++){
+    const pc = ((p%12)+12)%12;
+    if(!WP.includes(pc) && whiteIdxOf[p-1]!==undefined) blacks.push({p, x:whiteIdxOf[p-1]*W + W*0.66});
+  }
+  const total = wi*W;
+  let s = `<svg viewBox="0 0 ${total} ${HW+2}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+  const fillOf = n => n.pitch===rootPitchAbs ? 'var(--accent)' : 'var(--tone)';
+  for(const k of whites){
+    const n = byPitch.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W}" height="${HW}" rx="3" fill="${n?fillOf(n):'var(--white)'}" stroke="var(--mute)" stroke-width="1"/>`;
+    if(n) s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${esc(n.name)}</text>`;
+    else if(k.pc===0) s += `<text x="${k.x+W/2}" y="${HW-8}" text-anchor="middle" font-size="9" fill="var(--mute)">C${Math.floor(k.p/12)+4}</text>`;
+  }
+  for(const k of blacks){
+    const n = byPitch.get(k.p);
+    s += `<rect x="${k.x}" y="1" width="${W*0.62}" height="${HB}" rx="2" fill="${n?fillOf(n):'var(--black)'}" stroke="var(--black)" stroke-width="1"/>`;
+    if(n) s += `<text x="${k.x+W*0.31}" y="${HB-7}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${esc(n.name)}</text>`;
+  }
+  // תווי שאינם נופלים על מקש (למשל B♯ / C♭ שמקביל למקש אחר) מטופלים כבר כי המיקום הוא לפי pitch
+  return s + '</svg>';
+}
+
+function chainHtml(notes, rootPitchAbs){
+  let h = '<div class="chain">';
+  notes.forEach((n,i)=>{
+    if(i>0){
+      const p = notes[i-1];
+      h += `<div class="link"><span>${intervalHe(n.li-p.li+1, n.pitch-p.pitch)}</span><i>⟶</i></div>`;
+    }
+    h += `<div class="node"><div class="pill ${n.tok==='1'?'r':''}">${esc(n.name)}</div></div>`;
+  });
+  return h + '</div>';
+}
+
+// ---------------- אודיו ----------------
+let ctx;
+function tone(midi, t0, dur){
+  const f = 440*Math.pow(2,(midi-69)/12);
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+  o.type='triangle'; o2.type='sine'; o.frequency.value=f; o2.frequency.value=f*2;
+  const g2 = ctx.createGain(); g2.gain.value=0.25;
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(0.22,t0+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0008,t0+dur);
+  o.start(t0); o2.start(t0); o.stop(t0+dur+.05); o2.stop(t0+dur+.05);
+}
+function play(pitches, arp){
+  ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+  const t = ctx.currentTime + 0.03;
+  pitches.forEach((p,i)=> tone(60+p, t + (arp? i*0.28 : 0), arp? 1.6 : 1.8));
+}
+
+// ---------------- רינדור ----------------
+let root = {letter:0, acc:0}, filter = 'all', practice = false;
+
+function render(){
+  const out = document.getElementById('out');
+  const list = CHORDS.filter(c=> filter==='all' || c.cat===filter);
+  if(!list.length){ out.innerHTML='<div class="empty">אין אקורדים בקטגוריה</div>'; return; }
+  const rn = rootName(root);
+  const rootPitch = NAT[root.letter] + root.acc;
+  let html = '';
+  list.forEach((c,ci)=>{
+    const base = buildChord(root, c.f);
+    const nInv = base.length;
+    const invs = Array.from({length:nInv}, (_,i)=> invert(base,i));
+    const allP = invs.flat().map(n=>n.pitch);
+    const start = Math.floor(Math.min(...allP)/12)*12;
+    const end = Math.ceil((Math.max(...allP)+1)/12)*12 - 1;
+    const formula = c.f.map(fmtDeg).join('-');
+    html += `<details class="chord card-open" open data-ci="${ci}">
+      <summary><span class="cname">${esc(rn+c.sym)}</span><span class="cheb">${c.he}</span>
+      <span class="alts secret">${[c.sym||'(ללא סיומת)',...c.alt].map((x,i)=>`<span class="alt">${esc(rn+(i===0&&!c.sym?'':x))}</span>`).join('')}</span>
+      <span class="formula secret">${formula}</span></summary><div class="body">`;
+    // הסבר מרווחים: צעדים סמוכים (1→3, 3→5...) ואז מהשורש (1→5, 1→7...)
+    const semi = n=> `${n} חצאי טונים`;
+    const pairs = [];
+    for(let i=1;i<base.length;i++) pairs.push([base[i-1], base[i]]);
+    for(let i=2;i<base.length;i++) pairs.push([base[0], base[i]]);
+    html += `<div class="secret"><div class="h5">מרווחים באקורד</div><ul class="steps explain">`;
+    pairs.forEach(([a,b])=>{
+      html += `<li><span class="mono"><b>${fmtDeg(a.tok)} → ${fmtDeg(b.tok)}</b></span> <span class="mono muted">(${esc(a.name)} → ${esc(b.name)})</span><br>${intervalHe(b.li-a.li+1,b.pitch-a.pitch)} <span class="muted">· ${semi(b.pitch-a.pitch)}</span></li>`;
+    });
+    html += `</ul></div><div class="grid">`;
+    invs.forEach((notes,i)=>{
+      const bass = notes[0].name;
+      const slash = i===0 ? rn+c.sym : `${rn}${c.sym}/${bass}`;
+      const fig = c.fig && FIG[c.fig][i] ? `<span class="fb">ספרור: ${FIG[c.fig][i]}</span>` : '';
+      html += `<div class="inv"><h4>${INV_NAMES[i]} <span class="slash">${esc(slash)}</span>${fig}</h4>
+        <div class="secret"><div class="kb">${keyboardSvg(notes,start,end,notes.find(n=>n.tok==='1').pitch)}</div>
+        ${chainHtml(notes, rootPitch)}</div>
+        <div class="play"><button data-p="${notes.map(n=>n.pitch).join(',')}" data-a="0">▶ אקורד</button><button data-p="${notes.map(n=>n.pitch).join(',')}" data-a="1">▶ ארפג׳</button></div></div>`;
+    });
+    html += '</div></div></details>';
+  });
+  out.innerHTML = html;
+}
+
+// ---------------- בקרה ----------------
+let spell = 1;  // 1 = דיאז, -1 = במול (לקלידים השחורים)
+const PC_LETTER = {0:[0,0],2:[1,0],4:[2,0],5:[3,0],7:[4,0],9:[5,0],11:[6,0]};
+function pcToRoot(pc){
+  if(PC_LETTER[pc]) return {letter:PC_LETTER[pc][0], acc:0};
+  return spell===1 ? {letter:PC_LETTER[pc-1][0], acc:1} : {letter:PC_LETTER[pc+1][0], acc:-1};
+}
+function setRoot(r){
+  if(!r) return;
+  root = r;
+  const pc = (((NAT[r.letter]+r.acc)%12)+12)%12;
+  drawPick(pc);
+  render();
+}
+function drawPick(selPc){
+  const pick = document.getElementById('rootpick'); pick.innerHTML='';
+  for(let pc=0; pc<12; pc++){
+    const r = pcToRoot(pc), b = document.createElement('button');
+    b.textContent = LETTERS[r.letter]+ACC[r.acc];
+    if(!PC_LETTER[pc]) b.classList.add('blk');
+    if(pc===selPc) b.classList.add('on');
+    b.onclick = ()=>setRoot(r);
+    pick.appendChild(b);
+  }
+}
+document.querySelectorAll('#spell button').forEach(b=>b.onclick=()=>{
+  spell=+b.dataset.s;
+  document.querySelectorAll('#spell button').forEach(x=>x.classList.toggle('on',x===b));
+  const pc=(((NAT[root.letter]+root.acc)%12)+12)%12;
+  setRoot(pcToRoot(pc));
+});
+const catsEl = document.getElementById('cats');
+[['all','הכול'],...Object.entries(CATS)].forEach(([k,t])=>{ const b=document.createElement('button'); b.textContent=t; b.dataset.k=k; if(k==='all') b.classList.add('on');
+  b.onclick=()=>{ filter=k; catsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); render(); }; catsEl.appendChild(b); });
+document.getElementById('practice').onclick = e=>{ practice=!practice; document.body.classList.toggle('practice',practice); e.target.classList.toggle('on',practice); document.querySelectorAll('.card-open').forEach(c=>c.classList.remove('shown')); };
+document.getElementById('toggleAll').onclick = ()=>{ const ds=[...document.querySelectorAll('details.chord')]; const open=ds.some(d=>d.open); ds.forEach(d=>d.open=!open); };
+document.getElementById('out').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-p]');
+  if(b){ play(b.dataset.p.split(',').map(Number), b.dataset.a==='1'); return; }
+  if(practice){ const card=e.target.closest('.card-open'); if(card && e.target.closest('.body')) card.classList.toggle('shown'); }
+});
+document.addEventListener('keydown', e=>{
+  if(e.target.tagName==='INPUT' || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toUpperCase();
+  if(LETTERS.includes(k)) setRoot({letter:LETTERS.indexOf(k), acc:0});
+});
+setRoot({letter:0, acc:0});
+</script>
+</body>
+</html>
