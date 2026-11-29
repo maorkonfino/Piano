@@ -176,6 +176,7 @@ function match(A, B){
   return {cost: best.cost, pairs};
 }
 const centerPenalty = v => 0.15 * Math.abs(v.reduce((s,n)=>s+n.pitch,0)/v.length - 9);
+const invPenalty = c => c.inv ? 0.3 : 0;   // בתיקו מעדיפים מצב יסוד
 function chooseVoicings(bases){
   const cands = bases.map(candidates);
   if(bases.length === 1) cands[0] = cands[0].filter(c => c.inv === 0);
@@ -183,10 +184,10 @@ function chooseVoicings(bases){
   cands.forEach((cs,k)=>{
     dp[k] = []; back[k] = [];
     cs.forEach((c,ci)=>{
-      if(k===0){ dp[k][ci] = centerPenalty(c.notes); back[k][ci] = -1; return; }
+      if(k===0){ dp[k][ci] = centerPenalty(c.notes) + invPenalty(c); back[k][ci] = -1; return; }
       let bestV = Infinity, bestP = 0;
       cands[k-1].forEach((p,pi)=>{ const v = dp[k-1][pi] + match(p.notes, c.notes).cost; if(v < bestV){ bestV = v; bestP = pi; } });
-      dp[k][ci] = bestV + centerPenalty(c.notes); back[k][ci] = bestP;
+      dp[k][ci] = bestV + centerPenalty(c.notes) + invPenalty(c); back[k][ci] = bestP;
     });
   });
   let ci = dp[dp.length-1].reduce((bi,v,i,arr)=> v < arr[bi] ? i : bi, 0);
@@ -257,7 +258,7 @@ function explain(prev, next, mapRes, bassFrom, bassTo, bassMove, basicCost, sugC
   const added = next.notes.map((_,i)=>i).filter(i=>!mapRes.pairs.some(p=>p.to===i));
   if(stay.length) items.push(`<b>נשארים במקום:</b> ${stay.map(s=>`אצבע ${s.f} על <span class="mono">${s.name}</span>`).join(', ')}. אל תרימו אותם, זה הקשר בין שני האקורדים.`);
   move.sort((x,y)=>x.f-y.f).forEach(m=>{
-    items.push(`אצבע ${m.f}: <span class="mono">${m.from} ← ${m.to}</span>, ${m.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(m.d))}.`);
+    items.push(`אצבע ${m.f}: <span class="mono">${m.from}</span> ← <span class="mono">${m.to}</span>, ${m.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(m.d))}.`);
   });
   dropped.forEach(i=>items.push(`אצבע ${fa[i]} משתחררת מ-<span class="mono">${prev.notes[i].name}</span> (לאקורד הבא אין תו כזה).`));
   added.forEach(j=>items.push(`אצבע ${fb[j]} מצטרפת על <span class="mono">${next.notes[j].name}</span>.`));
@@ -266,7 +267,7 @@ function explain(prev, next, mapRes, bassFrom, bassTo, bassMove, basicCost, sugC
     return {items:['<b>אין שינוי:</b> זה אותו אקורד בדיוק. כל האצבעות ביד ימין ובשמאל נשארות במקום, אפשר לנגן שוב או להחזיק.'], tip:'אותו אקורד פעמיים, אין מה להזיז.', total:0};
   }
   if(bm.d === 0) items.push(`<b>יד שמאל:</b> נשארת על <span class="mono">${bassFrom}</span>.`);
-  else items.push(`<b>יד שמאל:</b> <span class="mono">${bassFrom} ← ${bassTo}</span>, ${bm.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(bm.d))}${bm.wrapped?' (אפשר להחליף אוקטבה כדי להישאר במקום נוח)':''}.`);
+  else items.push(`<b>יד שמאל:</b> <span class="mono">${bassFrom}</span> ← <span class="mono">${bassTo}</span>, ${bm.d>0?'עולה':'יורדת'} ${stepHe(Math.abs(bm.d))}${bm.wrapped?' (אפשר להחליף אוקטבה כדי להישאר במקום נוח)':''}.`);
   const total = move.reduce((s,m)=>s+Math.abs(m.d),0);
   let tip;
   if(!move.length && !added.length && !dropped.length) tip = 'אותם תווים בדיוק, רק לשנות את הבס.';
@@ -316,7 +317,7 @@ function render(){
       const nv = full[k+1];
       const ex = explain(v, nv, match(v.notes, nv.notes), bassNames[k], bassNames[k+1], bl[k+1], 0, 0);
       const basicCost = basicCosts[k];
-      html += `<div class="move"><h3>${c.text} <span>←</span> ${chords[k+1].text}</h3>
+      html += `<div class="move"><h3><span class="mono">${c.text}</span> <span>←</span> <span class="mono">${chords[k+1].text}</span></h3>
         <div class="sum">${ex.tip} <span class="mute">(תנועת יד ימין: ${ex.total} חצאי טונים${basicCost>ex.total?`, לעומת ${basicCost} אם מנגנים כל אקורד במצב יסוד`:''})</span></div>
         <ul>${ex.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
     }
