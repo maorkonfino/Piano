@@ -45,7 +45,7 @@ button:hover{border-color:var(--accent)}
 <body>
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – אינטרוולים</h1>
-  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html">תרגול שמיעה</a><a href="intervals.html" class="on">אינטרוולים</a><a href="index.html">אקורדים</a><a href="scales.html">סולמות</a><a href="degrees.html">דרגות</a><a href="circle.html">מעגל הקווינטות</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html">תרגול שמיעה</a><a href="intervals.html" class="on">אינטרוולים</a><a href="index.html">אקורדים</a><a href="scales.html">סולמות</a><a href="degrees.html">מדרגות</a><a href="circle.html">מעגל הקווינטות</a><a href="progression.html">מעבר בין אקורדים</a></nav>
   <p class="sub">כל האינטרוולים מתו שורש שתבחרו: שם בעברית, מרחק בחצאי טונים, מקלדת וחמשה. לחיצה על ▶ משמיעה אותו.</p>
 
   <div class="panel">
@@ -71,7 +71,7 @@ const WP = [0,2,4,5,7,9,11];
 const PC_LETTER = {0:[0,0],2:[1,0],4:[2,0],5:[3,0],7:[4,0],9:[5,0],11:[6,0]};
 const $ = id => document.getElementById(id);
 const pcOf = p => ((p%12)+12)%12;
-// [חצאי טונים, מספר האינטרוול, שם, דרגה בסולם]
+// [חצאי טונים, מספר האינטרוול, שם, מדרגה בסולם]
 const INTERVALS = [
   [0,  1, 'פריימה זכה', '1'],
   [1,  2, 'סקונדה קטנה', '♭2'],
