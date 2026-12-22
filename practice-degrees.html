@@ -44,6 +44,9 @@ button:hover:not(:disabled){border-color:var(--accent)}
 .chip i{font-style:normal;font-size:11px;font-weight:700}
 .staff{direction:ltr;width:min(100%,560px)}.staff svg+svg{margin-top:10px}.staff svg{width:100%;height:auto;display:block}
 .chip.hit{outline:2px solid var(--ok);background:var(--okbg)}
+.expl{width:100%;text-align:right;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:10px 24px;font-size:17px;margin-top:6px}
+.primary:hover:not(:disabled){border-color:var(--accent);filter:brightness(1.08)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#d9622b">
@@ -96,39 +99,62 @@ function keyInfo(name){
     names:[0,2,4].map(k=>notes[(d+k)%7].name),
     lis:[0,2,4].map(k=>t[0] + d + k + 7*sh),
     midis:[0,2,4].map(k=>{ const n = notes[(d+k)%7], o = Math.floor((d+k)/7); return 60 + n.pitch + 12*(o+sh); })}));
-  return {name, chords, sig};
+  return {name, chords, sig, scale:notes.map(n=>n.name)};
 }
 
 // ================= מצב =================
 const S = {level:'easy', kind:'quiz'};
-const LV_TXT = {quiz:{easy:'בחירה מתוך שלושה מפתחות פשוטים: C, G ו-F. שאלות על אקורד ודרגה.', medium:'יותר מפתחות, ושאלות על התפקיד: טוניקה, סובדומיננטה או דומיננטה.', hard:'כל 12 המפתחות המאג׳וריים, ושאלות שבהן צריך למצוא את המפתח.'}, measure:{easy:'במפתחות C, G ו-F. התווים של האקורד מופיעים יחד או אחד אחרי השני, לפעמים גם עם מפתח פה.', medium:'גם היפוכים, ועוד מפתחות.', hard:'כל 12 המפתחות.'}, prog:{easy:'ארבע תיבות, אקורד בכל תיבה, במפתחות C, G ו-F. מהלכים נפוצים כמו I IV V I.', medium:'גם היפוכים, ועוד מפתחות ומהלכים.', hard:'כל 12 המפתחות, ותשובות שונות זו מזו באקורד אחד בלבד.'}};
+const LV_TXT = {quiz:{easy:'בחירה מתוך שלושה מפתחות פשוטים: C, G ו-F. שאלות על אקורד ודרגה.', medium:'יותר מפתחות, ושאלות על התפקיד: טוניקה, סובדומיננטה או דומיננטה.', hard:'כל 12 המפתחות המאג׳וריים. בשאלות על אקורד ודרגה המפתח לא נכתב, וצריך לזהות אותו לפי סימני ההקבעה בחמשה. יש גם שאלות שבהן צריך למצוא את המפתח.'}, measure:{easy:'במפתחות C, G ו-F. התווים של האקורד מופיעים יחד או אחד אחרי השני, לפעמים גם עם מפתח פה.', medium:'גם היפוכים, ועוד מפתחות.', hard:'כל 12 המפתחות. המפתח לא נכתב, וצריך לזהות אותו לפי סימני ההקבעה בחמשה.'}, prog:{easy:'ארבע תיבות, אקורד בכל תיבה, במפתחות C, G ו-F. מהלכים נפוצים כמו I IV V I.', medium:'גם היפוכים, ועוד מפתחות ומהלכים.', hard:'כל 12 המפתחות. המפתח לא נכתב, וצריך לזהות אותו לפי סימני ההקבעה בחמשה. התשובות שונות זו מזו באקורד אחד בלבד.'}};
 let q = null, stats = {total:0, first:0, streak:0}, answered = false, firstTry = true, lastKey = '', timer = null;
 const ltr = t => `<span class="mono">${t}</span>`;
 
 function chordOpt(c, ok){ return {label:ltr(c.symbol), cap:'', ok}; }
 function romanOpt(c, ok){ return {label:ltr(c.roman), cap:'דרגה ' + (c.d+1), ok}; }
+// ברמה הקשה לא כותבים את שם המפתח: מזהים אותו לפי סימני ההקבעה
+const hardKey = () => S.level==='hard';
+const keyTxt = k => hardKey() ? 'במפתח המאג׳ור שמסומן בחמשה' : `במפתח ${ltr(k.name)} מאג׳ור`;
+function keySigSvg(k){
+  const g = k.sig, STEP = 5, yT = li => 4 + (14 - li)*STEP, W = 56 + g.count*12 + 40, H = yT(-3) + 4, ink = 'stroke="var(--ink)"';
+  let s = '';
+  for(let li=2; li<=10; li+=2) s += `<line x1="6" x2="${W-6}" y1="${yT(li)}" y2="${yT(li)}" ${ink} stroke-width="1"/>`;
+  s += clefG(26, yT(4)) + `<line x1="${W-6}" x2="${W-6}" y1="${yT(10)}" y2="${yT(2)}" ${ink} stroke-width="2"/>`;
+  const order = g.type==='♯' ? SHARP_ORDER : FLAT_ORDER, map = g.type==='♯' ? SHARP_LI : FLAT_LI;
+  for(let i=0;i<g.count;i++) s += `<text x="${54 + i*12}" y="${yT(map[order[i]]) + 7}" text-anchor="middle" font-size="24" fill="var(--ink)">${g.type}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="סימני הקבעה" style="width:${W*1.6}px;max-width:100%;margin:0 auto">${s}</svg>`;
+}
+// הסבר אחרי תשובה נכונה: מאיפה האקורד בא
+const KIND_HE = ['מאג׳ור','מינור','מינור','מאג׳ור','מאג׳ור','מינור','מוקטן'];
+function chordExplain(k, c){
+  const n = d => (d%7) + 1;
+  return `<div>הסולם ${ltr(k.name)} מאג׳ור: ${ltr(k.scale.join(' '))}.</div>`
+    + `<div>דרגה ${ltr(c.roman)} נבנית על המדרגה ה-${c.d+1} (${ltr(c.root)}), ועוד המדרגות ${n(c.d+2)} ו-${n(c.d+4)} בקפיצות של טרצה: ${ltr(c.names.join(' '))}.</div>`
+    + `<div>זה אקורד ${KIND_HE[c.d]}: ${ltr(c.symbol)}.</div>`;
+}
+const FN_WHY = {T:'מקום של מנוחה, תחושת בית.', SD:'תנועה ויציאה מהבית.', D:'מתח שרוצה לחזור לטוניקה.'};
 
 // א: דרגה → אקורד
 function qDegToChord(k){
   const c = k.chords[rnd(7)];
   const others = shuffle(k.chords.filter(x=>x.d!==c.d && x.symbol!==c.symbol)).slice(0,3);
-  return {kind:'chord', key:k, target:c.d, midis:c.midis, id:'A'+k.name+c.d,
-    prompt:`מהו האקורד על דרגה ${ltr(c.roman)} (${c.d+1}) במפתח ${ltr(k.name)} מאג׳ור?`,
+  return {kind:'chord', key:k, target:c.d, midis:c.midis, id:'A'+k.name+c.d, explain:chordExplain(k,c), svg:hardKey() ? keySigSvg(k) : '',
+    prompt:`מהו האקורד על דרגה ${ltr(c.roman)} (${c.d+1}) ${keyTxt(k)}?`,
     options:shuffle([chordOpt(c,true), ...others.map(x=>chordOpt(x,false))]), answer:`${c.symbol} הוא דרגה ${c.roman}`, plain:`${c.symbol} = ${c.roman}`};
 }
 // ב: אקורד → דרגה
 function qChordToDeg(k){
   const c = k.chords[rnd(7)];
   const others = shuffle(k.chords.filter(x=>x.d!==c.d)).slice(0,3);
-  return {kind:'chord', key:k, target:c.d, midis:c.midis, id:'B'+k.name+c.d,
-    prompt:`באיזו דרגה נמצא האקורד ${ltr(c.symbol)} במפתח ${ltr(k.name)} מאג׳ור?`,
+  return {kind:'chord', key:k, target:c.d, midis:c.midis, id:'B'+k.name+c.d, explain:chordExplain(k,c), svg:hardKey() ? keySigSvg(k) : '',
+    prompt:`באיזו דרגה נמצא האקורד ${ltr(c.symbol)} ${keyTxt(k)}?`,
     options:shuffle([romanOpt(c,true), ...others.map(x=>romanOpt(x,false))]), plain:`${c.symbol} = ${c.roman}`};
 }
 // ג: דרגה → תפקיד
 function qFunction(k){
   const c = k.chords[rnd(7)];
   const opts = ['T','SD','D'].map(f=>({label:FN_HE[f], cap:f, ok:f===c.fn}));
+  const grp = ['T','SD','D'].map(f=>`${FN_HE[f]} (${ltr(f)}): ${ltr(k.chords.filter(x=>x.fn===f).map(x=>x.roman).join(' '))}`).join(' · ');
   return {kind:'fn', key:k, target:c.d, id:'C'+c.d,
+    explain:`<div>דרגה ${ltr(c.roman)} היא ${FN_HE[c.fn]} (${ltr(c.fn)}): ${FN_WHY[c.fn]}</div><div>כל הדרגות לפי תפקיד: ${grp}.</div>`,
     prompt:`מהו התפקיד של דרגה ${ltr(c.roman)} (${c.d+1})?`, options:opts, plain:`${c.roman} = ${FN_HE[c.fn]} (${c.fn})`};
 }
 // ד: אקורד ודרגה → מפתח
@@ -136,7 +162,7 @@ function qFindKey(k, pool){
   const c = k.chords[1 + rnd(6)];
   const others = shuffle(pool.filter(n=>n!==k.name)).slice(0,3);
   const opt = (n, ok) => ({label:ltr(n), cap:'מאג׳ור', ok});
-  return {kind:'chord', key:k, target:c.d, midis:c.midis, id:'D'+k.name+c.d,
+  return {kind:'chord', key:k, target:c.d, midis:c.midis, id:'D'+k.name+c.d, explain:`<div>האקורד ${ltr(c.symbol)} הוא דרגה ${ltr(c.roman)}, כלומר המדרגה ה-${c.d+1} בסולם.</div>` + chordExplain(k,c),
     prompt:`האקורד ${ltr(c.symbol)} הוא דרגה ${ltr(c.roman)} (${c.d+1}). באיזה מפתח אנחנו?`,
     options:shuffle([opt(k.name,true), ...others.map(n=>opt(n,false))]), plain:`${c.symbol} = ${c.roman} ב-${k.name} מאג׳ור`};
 }
@@ -227,8 +253,9 @@ function qMeasure(k){
   const m = buildMeasure(c, kind, inv);
   const others = shuffle(k.chords.filter(x=>x.d!==c.d)).slice(0,3);
   return {kind:'chord', key:k, target:c.d, midis:c.midis, audio:measureAudio(m, 0), id:'E'+k.name+c.d+kind+inv+m.ev.map(e=>e.lis.join('.')).join(','),
-    svg:measureSvg(k, [m]), noteNames:c.names.join(' '),
-    prompt:`באיזו דרגה נמצאים התווים בתיבה, במפתח ${ltr(k.name)} מאג׳ור?`,
+    svg:measureSvg(k, [m]),
+    explain:`<div>שלושת התווים בתיבה: ${ltr(c.names.join(' '))}. גם כשהם בסדר אחר או בהיפוך, השורש הוא התו שאפשר לסדר מעליו שתי טרצות.</div>` + chordExplain(k,c),
+    prompt:`באיזו דרגה נמצאים התווים בתיבה, ${keyTxt(k)}?`,
     options:shuffle([romanOpt(c,true), ...others.map(x=>romanOpt(x,false))]), plain:''};
 }
 // ו: כמה תיבות → מהלך אקורדים
@@ -252,7 +279,8 @@ function qProg(k){
     id:'F'+k.name+rom(prog)+kind+ms.map(m=>m.ev[0].mid[0]).join(''),
     svg:rows.map(r=>measureSvg(k, r)).join(''),
     revealHtml:`<div class="prompt" style="font-size:16px">${ltr(rom(prog))}</div><div class="lbl">${ltr(prog.map(d=>k.chords[d].symbol).join(' '))} · ${ltr(k.name)} מאג׳ור</div>`,
-    prompt:`באיזה מהלך אקורדים מדובר? כל תיבה היא אקורד אחד, במפתח ${ltr(k.name)} מאג׳ור.`,
+    explain:`<div>הסולם ${ltr(k.name)} מאג׳ור: ${ltr(k.scale.join(' '))}. כל תיבה היא אקורד אחד:</div>` + prog.map((d,i)=>`<div>תיבה ${i+1}: ${ltr(k.chords[d].names.join(' '))} = ${ltr(k.chords[d].symbol)}, דרגה ${ltr(ROMAN[d])}</div>`).join(''),
+    prompt:`באיזה מהלך אקורדים מדובר? כל תיבה היא אקורד אחד, ${keyTxt(k)}.`,
     options:shuffle([opt(prog,true), ...wrong.map(p=>opt(p,false))]), plain:''};
 }
 function newQuestion(){
@@ -268,7 +296,7 @@ function newQuestion(){
 }
 
 // ================= תצוגה =================
-function revealHtml(){ if(q.revealHtml) return q.revealHtml; return (q.noteNames ? `<div class="prompt" style="font-size:16px">התווים: ${ltr(q.noteNames)}</div>` : '') + revealBase(); }
+function revealHtml(){ return (q.revealHtml || '') + (q.explain ? `<div class="expl">${q.explain}</div>` : '') + (q.revealHtml ? '' : revealBase()); }
 function revealBase(){
   if(q.kind==='fn'){
     const g = f => q.key.chords.filter(c=>c.fn===f).map(c=>c.roman).join(' ');
@@ -307,11 +335,12 @@ $('answers').addEventListener('click', e=>{
     answered = true; b.classList.add('ok');
     stats.total++; if(firstTry){ stats.first++; stats.streak++; } else stats.streak = 0;
     $('fb').textContent = 'נכון! ✓'; $('fb').className = 'fb ok';
-    $('reveal').innerHTML = revealHtml();
+    $('reveal').innerHTML = revealHtml() + `<button type="button" class="primary" id="nextBtn">לשאלה הבאה</button>`;
+    $('nextBtn').onclick = next;
     document.querySelectorAll('#answers button').forEach(x=>x.disabled = true);
     if(q.midis) hearQ();
     renderScore();
-    timer = setTimeout(next, 2600);
+    try{ $('nextBtn').scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(_){}
   } else {
     firstTry = false; b.classList.add('bad'); b.disabled = true;
     $('fb').textContent = 'לא נכון, נסו שוב'; $('fb').className = 'fb bad';

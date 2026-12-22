@@ -173,7 +173,7 @@ function intervalQuestion(){
 
 // ---- שאלת מאג׳ור/מינור ----
 // קל: שורש על קלידים לבנים, אקורד במצב יסוד. בינוני: כל שורש. קשה: גם הפיכים (שורש שונה בבס).
-// מנגנים את התווים אחד אחרי השני ואז את כולם יחד.
+// קל ובינוני: מנגנים את התווים אחד אחרי השני ואז את כולם יחד. קשה: רק את האקורד השלם. בכל הרמות יש שני כפתורים: תו אחרי תו, ואקורד שלם.
 function chordQuestion(){
   const roots = atLeast('medium') ? [0,1,2,3,4,5,6,7,8,9,10,11] : WHITE_PCS;
   let r, major, key;
@@ -185,7 +185,8 @@ function chordQuestion(){
   const names = SHARP, nm = p => names[pcOf(p)];
   const quality = major ? 'מאג׳ור' : 'מינור';
   const opts = [{label:'מאג׳ור', cap:'טרצה גדולה', ok:major}, {label:'מינור', cap:'טרצה קטנה', ok:!major}];
-  return {kind:'chord', seq:[...ps.map(p=>[60+p]), ps.map(p=>60+p)], spacing:0.7, together:true, options:opts,
+  const mids = ps.map(p=>60+p);
+  return {kind:'chord', mids, seq:atLeast('hard') ? [mids] : [...mids.map(m=>[m]), mids], spacing:0.7, together:true, options:opts,
     reveal:()=>{ const s = 12*Math.floor(Math.min(...ps)/12); return kbSvg(ps.map(p=>({pitch:p, name:nm(p)})), s, Math.max(s+23, Math.max(...ps)+2)); },
     answerText:`${nm(r)} ${quality}` + (inv ? (inv===1 ? ' (היפוך ראשון)' : ' (היפוך שני)') : '')};
 }
@@ -193,13 +194,14 @@ function chordQuestion(){
 // ================= תצוגה ושמיעה =================
 function renderHear(){
   $('hearRow').innerHTML = q.kind==='chord'
-    ? `<button type="button" class="hear" id="hear">🔊 שמע שוב</button><button type="button" class="hear" id="hearTog">🎹 שמע ביחד</button>`
+    ? `<button type="button" class="hear" id="hearSeq">🎵 תו אחרי תו</button><button type="button" class="hear" id="hearTog">🎹 אקורד שלם</button>`
     : q.kind==='note'
     ? `<button type="button" class="hear" id="hear">🔊 שמע שוב</button><button type="button" class="hear" id="hearRef" title="צליל ייחוס לעזרה">🔔 שמע דו (C) לייחוס</button>`
     : `<button type="button" class="hear" id="hear">🔊 שמע שוב</button><button type="button" class="hear" id="hearTog">🎹 שמע ביחד</button>`;
-  $('hear').onclick = hearNow;
+  if($('hear')) $('hear').onclick = hearNow;
+  if($('hearSeq')) $('hearSeq').onclick = ()=>play(()=>PianoAudio.sequence(q.mids.map(m=>({notes:[m]})), 0.7));
   if($('hearRef')) $('hearRef').onclick = ()=>play(()=>PianoAudio.chord([60]));
-  if($('hearTog')) $('hearTog').onclick = ()=>play(()=>PianoAudio.chord(q.seq.flat().filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)));
+  if($('hearTog')) $('hearTog').onclick = ()=>play(()=>PianoAudio.chord(q.kind==='chord' ? q.mids : q.seq.flat().filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)));
 }
 function applyStarted(){ $('startBtn').hidden = started; $('qbody').hidden = !started; $('answers').hidden = !started; $('score').hidden = !started; }
 function markStarted(){ started = true; applyStarted(); }
