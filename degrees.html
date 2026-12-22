@@ -64,7 +64,7 @@ ul.rules li{margin:4px 0}
   <div class="card">
     <h2 id="title"></h2>
     <div class="staff" id="staff"></div>
-    <div class="play"><button type="button" id="playAll">▶ נגן את כל הדרגות</button><button type="button" id="playCad"></button></div>
+    <div class="play"><button type="button" id="playAll">▶ נגן את כל הדרגות</button></div>
     <div class="lbl" style="margin-top:8px">לחצו על אקורד בחמשה או על כרטיס כדי לשמוע אותו. המספרים ליד התווים הם הדרגות שמרכיבות את האקורד.</div>
   </div>
 
@@ -75,11 +75,11 @@ ul.rules li{margin:4px 0}
 
   <div class="card" style="margin-top:14px"><h2>איך זה עובד</h2>
     <ul class="rules">
-      <li>אקורד על דרגה <span class="mono">d</span> בנוי מהדרגות <span class="mono">d, d+2, d+4</span>. למשל על דרגה 6: הדרגות 6, 1, 3.</li>
-      <li>בסולם מאג׳ור: <span class="mono">I IV V</span> מאג׳ור, <span class="mono">ii iii vi</span> מינור, ו-<span class="mono">vii°</span> מוקטן. אותיות גדולות הן אקורד מאג׳ורי, קטנות הן מינורי.</li>
-      <li><b>טוניקה (T)</b>: הדרגות I, III, VI. תחושת בית ויציבות.</li>
-      <li><b>סובדומיננטה (SD)</b>: הדרגות II, IV. יוצאים מהבית, תנועה בלי מתח גדול.</li>
-      <li><b>דומיננטה (D)</b>: הדרגות V, VII. מתח שמבקש לחזור אל הטוניקה.</li>
+      <li>אקורד על דרגה <span class="mono">d</span> בנוי מהדרגות <span class="mono">d, d+2, d+4</span>. למשל, על דרגה <span class="mono">6</span> הדרגות הן <span class="mono">6, 1, 3</span>.</li>
+      <li>בסולם מאג׳ור, האקורדים <span class="mono">I IV V</span> הם מאג׳ור, האקורדים <span class="mono">ii iii vi</span> הם מינור, והאקורד <span class="mono">vii°</span> הוא מוקטן. אות גדולה היא אקורד מאג׳ורי, ואות קטנה היא מינורי.</li>
+      <li><b>טוניקה (T):</b> הדרגות <span class="mono">I, III, VI</span>. תחושת בית ויציבות.</li>
+      <li><b>סובדומיננטה (SD):</b> הדרגות <span class="mono">II, IV</span>. יוצאים מהבית, תנועה בלי מתח גדול.</li>
+      <li><b>דומיננטה (D):</b> הדרגות <span class="mono">V, VII</span>. מתח שמבקש לחזור אל הטוניקה.</li>
       <li>מהלך קלאסי: <span class="mono">T → SD → D → T</span>, למשל <span class="mono">I–IV–V–I</span>.</li>
     </ul></div>
 </div>
@@ -184,10 +184,9 @@ function render(){
   const tn = m.notes[0].name;
   $('title').innerHTML = `<span class="mono">${tn}</span> ${mode==='maj'?'מאג׳ור':'מינור טבעי'}: האקורדים על כל דרגה`;
   $('staff').innerHTML = staffSvg(m);
-  $('playCad').innerHTML = mode==='maj' ? '▶ נגן <span class="mono">I–IV–V–I</span>' : '▶ נגן <span class="mono">i–iv–v–i</span>';
   $('fnrow').innerHTML = ['T','SD','D'].map(f=>{
-    const degs = m.chords.filter(c=>c.fn===f).map(c=>c.rn).join(' ');
-    return `<b style="--c:${FN_COLOR[f]}">${FN_HE[f]} (${f})</b><span><span class="mono">${degs}</span> · ${FN_DESC[f]}</span>`;
+    const degs = m.chords.filter(c=>c.fn===f).map(c=>c.rn).join(', ');
+    return `<b style="--c:${FN_COLOR[f]}">${FN_HE[f]} (${f})</b><span><span class="mono">${degs}</span>: ${FN_DESC[f]}</span>`;
   }).join('');
   $('cards').innerHTML = m.chords.map(c=>`<button type="button" class="dc" data-d="${c.d}" style="--c:${FN_COLOR[c.fn]}">
     <span class="top"><span class="rn">${c.rn}</span><span class="ch mono">${c.symbol.replace('dim','dim')}</span></span>
@@ -208,7 +207,6 @@ $('staff').addEventListener('click', e=>{ const g = e.target.closest('g[data-d]'
 $('cards').addEventListener('click', e=>{ const b = e.target.closest('button[data-d]'); if(b) playChord(+b.dataset.d); });
 function seqOf(degs, bass){ const ch = model().chords; return degs.map(d=>({notes:ch[d].midis, ...(bass?{bass:ch[d].midis[0]-12}:{})})); }
 $('playAll').addEventListener('click', ()=>play(()=>PianoAudio.sequence(seqOf([0,1,2,3,4,5,6,0], false), 1.0)));
-$('playCad').addEventListener('click', ()=>play(()=>PianoAudio.sequence(seqOf([0,3,4,0], true), 1.3)));
 render();
 </script>
 </body>
