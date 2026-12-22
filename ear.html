@@ -48,10 +48,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;fo
 <body>
 <div class="wrap">
   <h1>🎹 מחברת פסנתר – תרגול שמיעה</h1>
-  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html" class="on">תרגול שמיעה</a><a href="intervals.html">אינטרוולים</a><a href="index.html">אקורדים</a><a href="scales.html">סולמות</a><a href="circle.html">מעגל הקווינטות</a><a href="progression.html">מעבר בין אקורדים</a></nav>
+  <nav><a href="practice.html">תרגול קריאה</a><a href="ear.html" class="on">תרגול שמיעה</a><a href="intervals.html">אינטרוולים</a><a href="index.html">אקורדים</a><a href="scales.html">סולמות</a><a href="degrees.html">דרגות</a><a href="circle.html">מעגל הקווינטות</a><a href="progression.html">מעבר בין אקורדים</a></nav>
 
   <div class="panel">
-    <div class="seg mode" id="mode"><button type="button" data-m="notes" class="on">תווים</button><button type="button" data-m="intervals">אינטרוולים</button></div>
+    <div class="seg mode" id="mode"><button type="button" data-m="notes" class="on">תווים</button><button type="button" data-m="intervals">אינטרוולים</button><button type="button" data-m="chords">מאג׳ור/מינור</button></div>
     <div class="row" id="opts" style="margin-top:12px"></div>
   </div>
 
@@ -167,19 +167,40 @@ function intervalQuestion(){
     answerText:IV[semis] + (down ? ' (יורד)' : '')};
 }
 
+// ---- שאלת מאג׳ור/מינור ----
+// קל: שורש על קלידים לבנים, אקורד במצב יסוד. בינוני: כל שורש. קשה: גם הפיכים (שורש שונה בבס).
+// מנגנים את התווים אחד אחרי השני ואז את כולם יחד.
+function chordQuestion(){
+  const roots = atLeast('medium') ? [0,1,2,3,4,5,6,7,8,9,10,11] : WHITE_PCS;
+  let r, major, key;
+  do { r = roots[rnd(roots.length)]; major = rnd(2) === 1; key = r + (major?'M':'m'); } while(key === lastKey);
+  lastKey = key;
+  let ps = [r, r + (major?4:3), r + 7];
+  const inv = atLeast('hard') ? rnd(3) : 0;
+  for(let i=0;i<inv;i++) ps = [...ps.slice(1), ps[0]+12];
+  const names = SHARP, nm = p => names[pcOf(p)];
+  const quality = major ? 'מאג׳ור' : 'מינור';
+  const opts = [{label:'מאג׳ור', cap:'טרצה גדולה', ok:major}, {label:'מינור', cap:'טרצה קטנה', ok:!major}];
+  return {kind:'chord', seq:[...ps.map(p=>[60+p]), ps.map(p=>60+p)], spacing:0.7, together:true, options:opts,
+    reveal:()=>{ const s = 12*Math.floor(Math.min(...ps)/12); return kbSvg(ps.map(p=>({pitch:p, name:nm(p)})), s, Math.max(s+23, Math.max(...ps)+2)); },
+    answerText:`${nm(r)} ${quality}` + (inv ? (inv===1 ? ' (היפוך ראשון)' : ' (היפוך שני)') : '')};
+}
+
 // ================= תצוגה ושמיעה =================
 function renderHear(){
-  $('hearRow').innerHTML = q.kind==='note'
+  $('hearRow').innerHTML = q.kind==='chord'
+    ? `<button type="button" class="hear" id="hear">🔊 שמע שוב</button><button type="button" class="hear" id="hearTog">🎹 שמע ביחד</button>`
+    : q.kind==='note'
     ? `<button type="button" class="hear" id="hear">🔊 שמע שוב</button><button type="button" class="hear" id="hearRef" title="צליל ייחוס לעזרה">🔔 שמע דו (C) לייחוס</button>`
     : `<button type="button" class="hear" id="hear">🔊 שמע שוב</button><button type="button" class="hear" id="hearTog">🎹 שמע ביחד</button>`;
   $('hear').onclick = hearNow;
   if($('hearRef')) $('hearRef').onclick = ()=>play(()=>PianoAudio.chord([60]));
-  if($('hearTog')) $('hearTog').onclick = ()=>play(()=>PianoAudio.chord(q.seq.map(x=>x[0]).sort((a,b)=>a-b)));
+  if($('hearTog')) $('hearTog').onclick = ()=>play(()=>PianoAudio.chord(q.seq.flat().filter((x,i,a)=>a.indexOf(x)===i).sort((a,b)=>a-b)));
 }
 function applyStarted(){ $('startBtn').hidden = started; $('qbody').hidden = !started; $('answers').hidden = !started; $('score').hidden = !started; }
 function markStarted(){ started = true; applyStarted(); }
 function play(fn){ try{ PianoAudio.unlock(); }catch(e){} markStarted(); try{ Promise.resolve(fn()).catch(()=>{}); }catch(e){} }
-function hearNow(){ if(!q) return; play(()=> PianoAudio.sequence(q.seq.map(n=>({notes:n})), 1.0)); }
+function hearNow(){ if(!q) return; play(()=> PianoAudio.sequence(q.seq.map(n=>({notes:n})), q.spacing||1.0)); }
 function renderAnswers(){
   $('answers').innerHTML = q.options.map((o,i)=>`<button type="button" data-i="${i}"><b class="${q.kind==='note'?'en':''}">${o.label}</b><span class="cap">${o.cap}</span></button>`).join('');
 }
@@ -188,9 +209,9 @@ function renderScore(){
 }
 function next(){
   clearTimeout(timer);
-  q = S.mode==='notes' ? noteQuestion() : intervalQuestion();
+  q = S.mode==='notes' ? noteQuestion() : S.mode==='intervals' ? intervalQuestion() : chordQuestion();
   answered = false; firstTry = true;
-  $('prompt').textContent = q.kind==='note' ? 'איזה תו שמעתם?' : 'איזה אינטרוול שמעתם? (שני תווים, אחד אחרי השני)';
+  $('prompt').textContent = q.kind==='note' ? 'איזה תו שמעתם?' : q.kind==='chord' ? 'האם האקורד מאג׳ור או מינור?' : 'איזה אינטרוול שמעתם? (שני תווים, אחד אחרי השני)';
   $('fb').className = 'fb'; $('fb').textContent = ''; applyStarted();
   $('reveal').innerHTML = '';
   renderHear(); renderAnswers(); renderScore();
