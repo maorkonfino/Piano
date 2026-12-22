@@ -113,9 +113,9 @@
     sequence(items, spacing){
       const ev = [];
       items.forEach((it,k)=>{
-        const t = k*(spacing||1.3);
-        if(it.bass !== undefined) ev.push({midi:it.bass, at:t, dur:(spacing||1.3)*1.4, vel:0.85});
-        it.notes.forEach((m,i)=> ev.push({midi:m, at:t + 0.03 + i*0.012, dur:(spacing||1.3)*1.4, vel:vel(i,it.notes.length,false)}));
+        const t = it.at !== undefined ? it.at : k*(spacing||1.3), d = it.dur !== undefined ? it.dur : (spacing||1.3)*1.4;
+        if(it.bass !== undefined) ev.push({midi:it.bass, at:t, dur:d, vel:0.85});
+        it.notes.forEach((m,i)=> ev.push({midi:m, at:t + 0.03 + i*0.012, dur:d, vel:vel(i,it.notes.length,false)}));
       });
       return schedule(ev);
     }

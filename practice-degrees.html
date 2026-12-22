@@ -42,7 +42,7 @@ button:hover:not(:disabled){border-color:var(--accent)}
 .chip{display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0;max-width:64px;padding:5px 2px;border-radius:10px;border:1px solid var(--line);background:var(--chip);line-height:1.25;font-size:12px}
 .chip b{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 .chip i{font-style:normal;font-size:11px;font-weight:700}
-.staff{direction:ltr;width:min(100%,640px)}.staff svg{width:100%;height:auto;display:block}
+.staff{direction:ltr;width:min(100%,560px)}.staff svg+svg{margin-top:10px}.staff svg{width:100%;height:auto;display:block}
 .chip.hit{outline:2px solid var(--ok);background:var(--okbg)}
 </style>
 </head>
@@ -97,7 +97,7 @@ function keyInfo(name){
 
 // ================= מצב =================
 const S = {level:'easy', kind:'quiz'};
-const LV_TXT = {quiz:{easy:'בחירה מתוך שלושה מפתחות פשוטים: C, G ו-F. שאלות על אקורד ודרגה.', medium:'יותר מפתחות, ושאלות על התפקיד: טוניקה, סובדומיננטה או דומיננטה.', hard:'כל 12 המפתחות המאג׳וריים, ושאלות שבהן צריך למצוא את המפתח.'}, measure:{easy:'אקורד אחד בתיבה, במצב יסוד (התו התחתון הוא שורש האקורד), במפתחות C, G ו-F.', medium:'האקורד יכול להופיע גם בהיפוך, ביותר מפתחות.', hard:'התווים של האקורד מנוגנים אחד אחרי השני בתיבה של ארבע רבעים, בכל 12 המפתחות.'}, prog:{easy:'ארבע תיבות, אקורד בכל תיבה, במצב יסוד, במפתחות C, G ו-F. מהלכים נפוצים כמו I IV V I.', medium:'גם היפוכים, ועוד מפתחות ומהלכים.', hard:'כל 12 המפתחות, ותשובות שונות זו מזו באקורד אחד בלבד.'}};
+const LV_TXT = {quiz:{easy:'בחירה מתוך שלושה מפתחות פשוטים: C, G ו-F. שאלות על אקורד ודרגה.', medium:'יותר מפתחות, ושאלות על התפקיד: טוניקה, סובדומיננטה או דומיננטה.', hard:'כל 12 המפתחות המאג׳וריים, ושאלות שבהן צריך למצוא את המפתח.'}, measure:{easy:'במפתחות C, G ו-F. התווים של האקורד מופיעים יחד או אחד אחרי השני, לפעמים גם עם מפתח פה.', medium:'גם היפוכים, ועוד מפתחות.', hard:'כל 12 המפתחות.'}, prog:{easy:'ארבע תיבות, אקורד בכל תיבה, במפתחות C, G ו-F. מהלכים נפוצים כמו I IV V I.', medium:'גם היפוכים, ועוד מפתחות ומהלכים.', hard:'כל 12 המפתחות, ותשובות שונות זו מזו באקורד אחד בלבד.'}};
 let q = null, stats = {total:0, first:0, streak:0}, answered = false, firstTry = true, lastKey = '', timer = null;
 const ltr = t => `<span class="mono">${t}</span>`;
 
@@ -136,37 +136,96 @@ function qFindKey(k, pool){
     prompt:`האקורד ${ltr(c.symbol)} הוא דרגה ${ltr(c.roman)} (${c.d+1}). באיזה מפתח אנחנו?`,
     options:shuffle([opt(k.name,true), ...others.map(n=>opt(n,false))]), plain:`${c.symbol} = ${c.roman} ב-${k.name} מאג׳ור`};
 }
-// ה: תיבה עם תווים → דרגה
+// ================= תיבות עם תווים =================
 const clefG = (x,y) => `<g transform="translate(${x},${y})" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-5 28C-5 33 2 33 2 27L3 -30C3 -42 9 -46 12 -40C15 -33 6 -24 -4 -16C-14 -7 -9 10 4 10C14 10 17 -2 9 -7C3 -10 -4 -4 -1 3"/></g>`;
+const clefF = (x,y) => `<g transform="translate(${x},${y})" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"><path fill="none" d="M-3 0C1 -10 15 -8 14 5C13 15 4 23 -9 29"/><circle cx="-3" cy="0" r="3.2" fill="var(--ink)" stroke="none"/><circle cx="19" cy="-5" r="1.8" fill="var(--ink)" stroke="none"/><circle cx="19" cy="5" r="1.8" fill="var(--ink)" stroke="none"/></g>`;
 const SHARP_ORDER = ['F','C','G','D','A','E','B'], FLAT_ORDER = ['B','E','A','D','G','C','F'];
 const SHARP_LI = {F:10,C:7,G:11,D:8,A:5,E:9,B:6}, FLAT_LI = {B:6,E:9,A:5,D:8,G:4,C:7,F:3};
-function measureSvg(k, ms, arp){      // ms: רשימת תיבות, כל תיבה היא רשימת מקומות על החמשה
-  const STEP = 5, g = k.sig, all = ms.flat(), topLi = Math.max(14, Math.max(...all)+3), lowLi = Math.min(-3, Math.min(...all)-1);
-  const y = li => (topLi - li)*STEP + 4;
-  const x1 = 56 + g.count*12 + 14, mw = arp ? 4*40+16 : 92, W = x1 + ms.length*mw + 8, H = y(lowLi) + 8;
+const BEAT = 0.55;
+// תיבה: {ev:[{st:'T'|'B', lis:[מקומות על החמשה], mid:[מידי], q:רבע?, beat}], wide, names}
+// סוגי תיבות נפוצים במוזיקה אמיתית: אקורד שלם, ארפג׳יו ביד ימין, אקורד עם שורש בבס, ארפג׳יו עם שורש מוחזק בבס, ארפג׳יו ביד שמאל
+const KINDS = ['block','block','arp','arp','arp','grandBlock','grandArp','bassArp'];
+const ARP = [[0,1,2,1],[0,1,2,3],[2,1,0,1],[0,2,1,2]];     // 0=שורש 1=טרצה 2=קווינטה 3=שורש באוקטבה
+function buildMeasure(c, kind, inv){
+  let lis = [...c.lis], mid = [...c.midis], names = [...c.names];
+  const blockish = kind==='block' || kind==='grandBlock';
+  if(blockish) for(let i=0;i<inv;i++){ lis = [...lis.slice(1), lis[0]+7]; mid = [...mid.slice(1), mid[0]+12]; names = [...names.slice(1), names[0]]; }
+  const tone = n => n===3 ? {li:c.lis[0]+7, m:c.midis[0]+12} : {li:c.lis[n], m:c.midis[n]};
+  const pat = ARP[rnd(ARP.length)];
+  const arp = (dl, dm, st) => pat.map((n,b)=>({st, lis:[tone(n).li+dl], mid:[tone(n).m+dm], q:true, beat:b}));
+  const bassRoot = {st:'B', lis:[c.lis[0]-7], mid:[c.midis[0]-12], q:false, beat:0};
+  let ev;
+  if(kind==='block') ev = [{st:'T', lis, mid, q:false, beat:0}];
+  else if(kind==='grandBlock') ev = [{st:'T', lis, mid, q:false, beat:0}, bassRoot];
+  else if(kind==='arp') ev = arp(0,0,'T');
+  else if(kind==='grandArp') ev = [...arp(0,0,'T'), bassRoot];
+  else ev = arp(-14,-24,'B');
+  return {ev, wide:!blockish, names:c.names.length ? (blockish ? names : c.names) : names};
+}
+function measureAudio(m, t0){
+  return m.ev.map(e=>({at:t0 + (e.q ? e.beat*BEAT : 0), dur:e.q ? BEAT*1.4 : 4*BEAT*0.95, notes:e.mid}));
+}
+function measureSvg(k, ms){
+  const STEP = 5, g = k.sig, evs = ms.flatMap(m=>m.ev);
+  const lisOf = st => evs.filter(e=>e.st===st).flatMap(e=>e.lis);
+  const hasT = evs.some(e=>e.st==='T'), hasB = evs.some(e=>e.st==='B');
+  const T = hasT ? {top:Math.max(14, Math.max(...lisOf('T'))+3), low:Math.min(-3, Math.min(...lisOf('T'))-1)} : null;
+  const B = hasB ? {top:Math.max(1, Math.max(...lisOf('B'))+2), low:Math.min(-12, Math.min(...lisOf('B'))-1)} : null;
+  const yT = li => 4 + (T.top - li)*STEP;
+  const bY0 = hasT ? yT(T.low) + 2 : 4;
+  const yB = li => bY0 + (B.top - li)*STEP;
+  const x1 = 56 + g.count*12 + 14, widths = ms.map(m=>m.wide ? 176 : 92), W = x1 + widths.reduce((a,b)=>a+b,0) + 8;
+  const H = (hasB ? yB(B.low) : yT(T.low)) + 4;
+  const ink = 'stroke="var(--ink)"';
+  const topY = hasT ? yT(10) : yB(-2), botY = hasB ? yB(-10) : yT(2);
   let s = '';
-  for(let li=2; li<=10; li+=2) s += `<line x1="6" x2="${W-6}" y1="${y(li)}" y2="${y(li)}" stroke="var(--ink)" stroke-width="1"/>`;
-  s += clefG(26, y(4));
+  if(hasT) for(let li=2; li<=10; li+=2) s += `<line x1="6" x2="${W-6}" y1="${yT(li)}" y2="${yT(li)}" ${ink} stroke-width="1"/>`;
+  if(hasB) for(let li=-10; li<=-2; li+=2) s += `<line x1="6" x2="${W-6}" y1="${yB(li)}" y2="${yB(li)}" ${ink} stroke-width="1"/>`;
+  if(hasT) s += clefG(26, yT(4));
+  if(hasB) s += clefF(30, yB(-4));
+  if(hasT && hasB) s += `<line x1="6" x2="6" y1="${topY}" y2="${botY}" ${ink} stroke-width="1.6"/>`;
   const order = g.type==='♯' ? SHARP_ORDER : FLAT_ORDER, map = g.type==='♯' ? SHARP_LI : FLAT_LI;
-  for(let i=0;i<g.count;i++) s += `<text x="${54 + i*12}" y="${y(map[order[i]]) + 7}" text-anchor="middle" font-size="24" fill="var(--ink)">${g.type}</text>`;
-  const ledgers = (cx, li) => { let t = ''; for(let l=0; l>=li; l-=2) t += `<line x1="${cx-12}" x2="${cx+12}" y1="${y(l)}" y2="${y(l)}" stroke="var(--ink)" stroke-width="1"/>`; for(let l=12; l<=li; l+=2) t += `<line x1="${cx-12}" x2="${cx+12}" y1="${y(l)}" y2="${y(l)}" stroke="var(--ink)" stroke-width="1"/>`; return t; };
-  ms.forEach((lis, m)=>{
-    const bx = x1 + m*mw, last = m === ms.length-1;
-    s += `<line x1="${bx+mw}" x2="${bx+mw}" y1="${y(10)}" y2="${y(2)}" stroke="var(--ink)" stroke-width="${last?2.4:1.2}"/>`;
-    if(!arp){
-      const cx = bx + mw/2;
-      s += ledgers(cx, Math.min(...lis)) + ledgers(cx, Math.max(...lis));
-      lis.forEach(li=>{ s += `<ellipse cx="${cx}" cy="${y(li)}" rx="6.5" ry="4.5" fill="none" stroke="var(--ink)" stroke-width="1.8" transform="rotate(-20 ${cx} ${y(li)})"/>`; });
-    } else {
-      lis.forEach((li,i)=>{
-        const cx = bx + 24 + i*40, up = li < 6;
-        s += ledgers(cx, li);
-        s += `<ellipse cx="${cx}" cy="${y(li)}" rx="6.5" ry="4.5" fill="var(--ink)" stroke="var(--ink)" transform="rotate(-20 ${cx} ${y(li)})"/>`;
-        s += up ? `<line x1="${cx+6}" x2="${cx+6}" y1="${y(li)-1}" y2="${y(li)-30}" stroke="var(--ink)" stroke-width="1.6"/>` : `<line x1="${cx-6}" x2="${cx-6}" y1="${y(li)+1}" y2="${y(li)+30}" stroke="var(--ink)" stroke-width="1.6"/>`;
+  for(let i=0;i<g.count;i++){
+    if(hasT) s += `<text x="${54 + i*12}" y="${yT(map[order[i]]) + 7}" text-anchor="middle" font-size="24" fill="var(--ink)">${g.type}</text>`;
+    if(hasB) s += `<text x="${54 + i*12}" y="${yB(map[order[i]]-14) + 7}" text-anchor="middle" font-size="24" fill="var(--ink)">${g.type}</text>`;
+  }
+  const ledgers = (cx, st, lo, hi) => {
+    const y = st==='T' ? yT : yB; let t = ''; const ln = l => `<line x1="${cx-12}" x2="${cx+12}" y1="${y(l)}" y2="${y(l)}" ${ink} stroke-width="1"/>`;
+    if(st==='T'){ for(let l=0; l>=lo; l-=2) t += ln(l); for(let l=12; l<=hi; l+=2) t += ln(l); }
+    else { for(let l=0; l<=hi; l+=2) t += ln(l); for(let l=-12; l>=lo; l-=2) t += ln(l); }
+    return t;
+  };
+  let bx = x1;
+  ms.forEach((m, mi)=>{
+    const mw = widths[mi], last = mi === ms.length-1;
+    s += `<line x1="${bx+mw}" x2="${bx+mw}" y1="${topY}" y2="${botY}" ${ink} stroke-width="${last?2.4:1.2}"/>`;
+    m.ev.forEach(e=>{
+      const y = e.st==='T' ? yT : yB, cx = e.q ? bx + 24 + e.beat*40 : (m.wide ? bx + 24 : bx + mw/2);
+      s += ledgers(cx, e.st, Math.min(...e.lis), Math.max(...e.lis));
+      e.lis.forEach(li=>{
+        const cy = y(li), rot = `transform="rotate(-20 ${cx} ${cy})"`;
+        if(!e.q) s += `<ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="4.5" fill="none" ${ink} stroke-width="1.8" ${rot}/>`;
+        else {
+          const up = e.st==='T' ? li < 6 : li < -6;
+          s += `<ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="4.5" fill="var(--ink)" ${ink} ${rot}/>`;
+          s += up ? `<line x1="${cx+6}" x2="${cx+6}" y1="${cy-1}" y2="${cy-30}" ${ink} stroke-width="1.6"/>` : `<line x1="${cx-6}" x2="${cx-6}" y1="${cy+1}" y2="${cy+30}" ${ink} stroke-width="1.6"/>`;
+        }
       });
-    }
+    });
+    bx += mw;
   });
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="תיבות עם תווים">${s}</svg>`;
+}
+const pickKind = () => KINDS[rnd(KINDS.length)];
+// ה: תיבה עם תווים → דרגה
+function qMeasure(k){
+  const c = k.chords[rnd(7)], kind = pickKind(), inv = S.level==='easy' ? 0 : rnd(3);
+  const m = buildMeasure(c, kind, inv);
+  const others = shuffle(k.chords.filter(x=>x.d!==c.d)).slice(0,3);
+  return {kind:'chord', key:k, target:c.d, midis:c.midis, audio:measureAudio(m, 0), id:'E'+k.name+c.d+kind+inv+m.ev.map(e=>e.lis.join('.')).join(','),
+    svg:measureSvg(k, [m]), noteNames:c.names.join(' '),
+    prompt:`באיזו דרגה נמצאים התווים בתיבה, במפתח ${ltr(k.name)} מאג׳ור?`,
+    options:shuffle([romanOpt(c,true), ...others.map(x=>romanOpt(x,false))]), plain:''};
 }
 // ו: כמה תיבות → מהלך אקורדים
 const PROGS = {
@@ -175,40 +234,22 @@ const PROGS = {
   hard:[[0,3,4,0],[0,4,5,3],[0,5,3,4],[1,4,0,0],[0,2,3,4],[5,3,0,4],[0,5,1,4],[0,2,5,3],[5,1,4,0],[0,4,3,4]]
 };
 function qProg(k){
-  const pool = PROGS[S.level], prog = pool[rnd(pool.length)];
+  const pool = PROGS[S.level], prog = pool[rnd(pool.length)], kind = pickKind();
   const rom = p => p.map(d=>ROMAN[d]).join(' ');
-  const ms = prog.map(d=>{
-    const c = k.chords[d], inv = S.level==='easy' ? 0 : rnd(3);
-    let lis = [...c.lis], midis = [...c.midis];
-    for(let i=0;i<inv;i++){ lis = [...lis.slice(1), lis[0]+7]; midis = [...midis.slice(1), midis[0]+12]; }
-    return {lis, midis, c};
-  });
+  const ms = prog.map(d=>buildMeasure(k.chords[d], kind, S.level==='easy' ? 0 : rnd(3)));
   const seen = new Set([rom(prog)]), wrong = [];
   const cand = S.level==='hard'
     ? Array.from({length:40}, ()=>{ const p = [...prog]; p[rnd(4)] = rnd(7); return p; })
     : shuffle(pool);
   cand.forEach(p=>{ if(wrong.length<3 && !seen.has(rom(p))){ seen.add(rom(p)); wrong.push(p); } });
   const opt = (p, ok) => ({label:ltr(rom(p)), cap:'', ok});
-  return {kind:'chord', key:k, target:-1, midis:ms[0].midis, seqChords:ms.map(m=>m.midis), id:'F'+k.name+rom(prog)+ms.map(m=>m.midis[0]).join(''),
-    svg:measureSvg(k, ms.map(m=>m.lis), false),
-    revealHtml:`<div class="prompt" style="font-size:16px">${ltr(rom(prog))}</div><div class="lbl">${ltr(ms.map(m=>m.c.symbol).join(' '))} · ${ltr(k.name)} מאג׳ור</div>`,
+  const rows = ms[0].wide ? [ms.slice(0,2), ms.slice(2)] : [ms];
+  return {kind:'chord', key:k, target:-1, midis:k.chords[prog[0]].midis, audio:ms.flatMap((m,i)=>measureAudio(m, i*4*BEAT)),
+    id:'F'+k.name+rom(prog)+kind+ms.map(m=>m.ev[0].mid[0]).join(''),
+    svg:rows.map(r=>measureSvg(k, r)).join(''),
+    revealHtml:`<div class="prompt" style="font-size:16px">${ltr(rom(prog))}</div><div class="lbl">${ltr(prog.map(d=>k.chords[d].symbol).join(' '))} · ${ltr(k.name)} מאג׳ור</div>`,
     prompt:`באיזה מהלך אקורדים מדובר? כל תיבה היא אקורד אחד, במפתח ${ltr(k.name)} מאג׳ור.`,
     options:shuffle([opt(prog,true), ...wrong.map(p=>opt(p,false))]), plain:''};
-}
-function qMeasure(k){
-  const c = k.chords[rnd(7)];
-  const inv = S.level==='easy' ? 0 : rnd(3);
-  let lis = [...c.lis], midis = [...c.midis], names = [...c.names];
-  for(let i=0;i<inv;i++){ lis = [...lis.slice(1), lis[0]+7]; midis = [...midis.slice(1), midis[0]+12]; names = [...names.slice(1), names[0]]; }
-  const arp = S.level==='hard';
-  let order = [0,1,2];
-  if(arp){ do { order = [0,1,2,rnd(3)].sort(()=>Math.random()-0.5); } while(new Set(order).size < 3); }
-  const sLis = order.map(i=>lis[i]), sMidis = order.map(i=>midis[i]);
-  const others = shuffle(k.chords.filter(x=>x.d!==c.d)).slice(0,3);
-  return {kind:'chord', key:k, target:c.d, midis, seqMidis:arp ? sMidis : null, id:'E'+k.name+c.d+inv+order.join(''),
-    svg:measureSvg(k, [arp ? sLis : lis], arp), noteNames:names.join(' '),
-    prompt:`באיזו דרגה נמצאים התווים בתיבה, במפתח ${ltr(k.name)} מאג׳ור?`,
-    options:shuffle([romanOpt(c,true), ...others.map(x=>romanOpt(x,false))]), plain:''};
 }
 function newQuestion(){
   const pool = POOL[S.level];
@@ -250,7 +291,7 @@ function next(){
   renderScore();
 }
 function play(fn){ try{ PianoAudio.unlock(); }catch(e){} try{ Promise.resolve(fn()).catch(()=>{}); }catch(e){} }
-const hearQ = () => play(()=> q.seqChords ? PianoAudio.sequence(q.seqChords.map(m=>({notes:m})), 1.2) : q.seqMidis ? PianoAudio.sequence(q.seqMidis.map(m=>({notes:[m]})), 0.5) : PianoAudio.chord(q.midis));
+const hearQ = () => play(()=> q.audio ? PianoAudio.sequence(q.audio, 1) : PianoAudio.chord(q.midis));
 $('hear').addEventListener('click', ()=>{ if(q && q.midis) hearQ(); });
 $('kind').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b){ S.kind = b.dataset.v; lastKey = ''; next(); } });
 $('lvl').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b){ S.level = b.dataset.v; lastKey = ''; next(); } });
