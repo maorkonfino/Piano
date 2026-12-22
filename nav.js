@@ -1,9 +1,9 @@
 // ניווט משותף לכל הדפים: שורה ראשית + שורת משנה בתוך דפי התרגול
 (function(){
   const cur = (location.pathname.split('/').pop() || 'index').replace(/\.html$/,'') || 'index';
-  const PRACTICE = [['practice','קריאת תווים'],['ear','שמיעה'],['practice-degrees','מדרגות']];
+  const PRACTICE = [['practice','קריאת תווים'],['ear','שמיעה'],['practice-degrees','דרגות']];
   const inPractice = PRACTICE.some(p=>p[0]===cur);
-  const MAIN = [['practice','תרגול',inPractice],['intervals','אינטרוולים'],['index','אקורדים'],['scales','סולמות'],['degrees','מדרגות'],['circle','מעגל הקווינטות'],['progression','מעבר בין אקורדים']];
+  const MAIN = [['practice','תרגול',inPractice],['intervals','אינטרוולים'],['index','אקורדים'],['scales','סולמות'],['degrees','דרגות'],['circle','מעגל הקווינטות'],['progression','מעבר בין אקורדים']];
   const href = k => k + '.html';
   let h = '<nav>' + MAIN.map(([k,t,on])=>`<a href="${href(k)}"${(on!==undefined?on:k===cur)?' class="on"':''}>${t}</a>`).join('') + '</nav>';
   if(inPractice) h += '<div class="subnav">' + PRACTICE.map(([k,t])=>`<a href="${href(k)}"${k===cur?' class="on"':''}>${t}</a>`).join('') + '</div>';

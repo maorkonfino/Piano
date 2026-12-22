@@ -223,7 +223,7 @@ function render(){
     : 'אין דיאזים או במולים: רק קלידים לבנים.';
 
   $('scale').innerHTML = [0,1,2,3,4,5,6,7].map(i=>{ const n = sc(i); return `<div class="chip"><small>${i===7?8:i+1}</small><b>${n.name}</b></div>`; }).join('');
-  $('relnote').innerHTML = `${mode==='maj'?'המינור המקביל':'המאג׳ור המקביל'}: <span class="mono">${rel}</span> (אותם תווים, מתחילים מדרגה ${mode==='maj'?'6':'3'}).`;
+  $('relnote').innerHTML = `${mode==='maj'?'המינור המקביל':'המאג׳ור המקביל'}: <span class="mono">${rel}</span> (אותם תווים, מתחילים דרגה ${mode==='maj'?'6':'3'}).`;
 
   const ch = chordsOf();
   $('chords').innerHTML = ch.map(c=>`<button type="button" class="chip" data-d="${c.d}"><small>${c.rn}</small><b>${c.root}${(ctype==='tri'?c.q:c.q7).replace('b5','♭5')}</b></button>`).join('');
